@@ -20,6 +20,9 @@ function whale(p, { under = false } = {}) {
     <path d="M -168 92 C -176 34 -128 -4 -52 -6 C 30 -8 120 12 178 64 C 196 80 200 110 190 140 L -150 150 C -164 130 -168 110 -168 92 Z" fill="${C.body}"/>
     <path d="M -166 96 C -150 118 -100 128 -40 126 L -40 150 L -150 150 C -162 132 -166 114 -166 96 Z" fill="${C.belly}"/>
     <path d="M -150 120 L -60 128 M -146 134 L -60 140" stroke="#b7cdea" stroke-width="3" stroke-linecap="round"/>
+    <path d="M -78 78 C -56 84 -36 100 -22 124 C -24 130 -30 130 -36 126 C -54 114 -70 100 -82 90 C -86 84 -84 79 -78 78 Z" fill="${C.bodyDk}"/>
+    <path d="M -76 84 C -60 90 -46 102 -34 118" stroke="#7d97db" stroke-width="3" stroke-linecap="round" fill="none" opacity=".7"/>
+    <path d="M 70 6 C 82 0 92 2 100 10 C 92 12 82 14 74 16 Z" fill="${C.bodyDk}"/>
     ${under ? '' : `
     <path d="M -120 6 C -80 -6 -30 -10 20 -6" stroke="#7d97db" stroke-width="7" stroke-linecap="round" fill="none"/>
     <ellipse cx="0" cy="-2" rx="9" ry="3.6" fill="${C.bodyDk}"/>

@@ -25,12 +25,12 @@ function swallow(i) {
     <ellipse cx="0" cy="-14" rx="18" ry="11" fill="${C.back}"/>
     <ellipse cx="3" cy="-9" rx="13" ry="6.5" fill="${C.belly}"/>
     <circle cx="14" cy="-20" r="10" fill="${C.back}"/>
-    <ellipse cx="19" cy="-15" rx="6.5" ry="5" fill="${C.face}"/>
-    <circle cx="20" cy="-27" r="3" fill="${C.face}"/>
+    <path d="M 23.6 -16.5 C 24 -12 20 -8 13 -7.5 C 11 -9.5 12 -13.5 15 -15.5 C 18 -17 21 -17.5 23.6 -16.5 Z" fill="${C.face}"/>
+    <path d="M 20.5 -27.5 C 23 -26 24.2 -23.5 24 -21 L 21 -21.6 C 20.4 -23.4 20.2 -25.6 20.5 -27.5 Z" fill="${C.face}"/>
     <path d="M 23 -22 L 29 -19.5 L 23 -17.5 Z" fill="${C.ink}"/>
     <g class="hi-eyes"><circle cx="16.5" cy="-22" r="2.9" fill="${C.ink}"/><circle cx="17.4" cy="-23" r="1" fill="#fff"/></g>
     <g class="hi-happy" opacity="0"><path d="M 13.8 -21.5 Q 16.5 -25 19.2 -21.5" stroke="${C.ink}" stroke-width="1.6" stroke-linecap="round" fill="none"/></g>
-    <circle cx="10" cy="-14" r="2.6" fill="#ff9aa9" opacity=".6"/>
+    <circle cx="11" cy="-17" r="2.4" fill="#ff9aa9" opacity=".55"/>
     <path d="M -2 -3 L -2 0 M 2 -3 L 2 0" stroke="${C.ink}" stroke-width="1.6" stroke-linecap="round"/>
     <g transform="translate(-2 -20)"><g class="hi-wing${i}">
       <path d="M 0 0 C -8 -14 -22 -26 -38 -30 C -28 -18 -16 -6 -2 4 Z" fill="${C.wing}"/>

@@ -44,17 +44,19 @@ function eagle(p) {
     <ellipse cx="0" cy="-58" rx="31" ry="34" fill="${C.body}"/>
     <path d="M -18 -70 Q -12 -62 -6 -70 Q 0 -62 6 -70 Q 12 -62 18 -70 M -14 -52 Q -8 -44 -2 -52 Q 4 -44 10 -52 M -8 -36 Q -2 -28 4 -36" stroke="${C.bodyLt}" stroke-width="3" stroke-linecap="round" fill="none"/>
     <g class="${p}-head">
-      <path d="M -10 -122 Q -6 -134 0 -124 Q 6 -136 10 -122 Z" fill="${C.head}"/>
-      <circle cx="0" cy="-100" r="27" fill="${C.head}"/>
-      <path d="M -26 -92 Q 0 -70 26 -92 Q 22 -76 0 -74 Q -22 -76 -26 -92 Z" fill="${C.headSh}"/>
-      <circle cx="-18" cy="-92" r="4.6" fill="#ff8f7a" opacity=".45"/><circle cx="18" cy="-92" r="4.6" fill="#ff8f7a" opacity=".45"/>
+      <path d="M -27 -96 C -29 -118 -16 -128 0 -128 C 16 -128 29 -118 27 -96 C 27 -86 24 -80 20 -76 L 24 -70 L 14 -72 L 10 -66 L 4 -71 L 0 -64 L -4 -71 L -10 -66 L -14 -72 L -24 -70 L -20 -76 C -24 -80 -27 -86 -27 -96 Z" fill="${C.head}" stroke="${C.head}" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M -22 -80 Q 0 -70 22 -80 Q 18 -73 0 -71 Q -18 -73 -22 -80 Z" fill="${C.headSh}"/>
+      <circle cx="-19" cy="-93" r="4.4" fill="#ff8f7a" opacity=".45"/><circle cx="19" cy="-93" r="4.4" fill="#ff8f7a" opacity=".45"/>
       <g class="${p}-eyes">
-        <circle cx="-11" cy="-104" r="5.6" fill="${C.ink}"/><circle cx="11" cy="-104" r="5.6" fill="${C.ink}"/>
-        <circle cx="-9.2" cy="-106" r="2" fill="#fff"/><circle cx="12.8" cy="-106" r="2" fill="#fff"/>
+        <circle cx="-11.5" cy="-105" r="5.6" fill="${C.ink}"/><circle cx="11.5" cy="-105" r="5.6" fill="${C.ink}"/>
+        <circle cx="-9.7" cy="-107" r="2" fill="#fff"/><circle cx="13.3" cy="-107" r="2" fill="#fff"/>
       </g>
-      <g class="${p}-happy" opacity="0"><path d="M -16 -103 Q -11 -109 -6 -103 M 6 -103 Q 11 -109 16 -103" stroke="${C.ink}" stroke-width="2.8" stroke-linecap="round" fill="none"/></g>
-      <path d="M -9 -96 Q 0 -101 9 -96 Q 8 -88 2 -84 Q 0 -81 -1 -85 Q -6 -88 -9 -96 Z" fill="${C.beak}"/>
-      <path d="M 2 -84 Q 0 -81 -1 -85 Q 1 -86 3 -87 Z" fill="${C.beakDk}"/>
+      <g class="${p}-happy" opacity="0"><path d="M -16.5 -104 Q -11.5 -110 -6.5 -104 M 6.5 -104 Q 11.5 -110 16.5 -104" stroke="${C.ink}" stroke-width="2.8" stroke-linecap="round" fill="none"/></g>
+      <path d="M -19 -114 Q -12 -118 -5 -113 M 5 -113 Q 12 -118 19 -114" stroke="${C.headSh}" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+      <path d="M -10 -99 Q 0 -104 10 -99 Q 12 -90 7 -84 Q 3 -80 2 -74 Q 0 -72 -1 -75 Q -2 -80 -7 -84 Q -12 -90 -10 -99 Z" fill="${C.beak}"/>
+      <path d="M -8.5 -98.5 Q 0 -103 8.5 -98.5 Q 6 -95.5 0 -95.5 Q -6 -95.5 -8.5 -98.5 Z" fill="${C.beakDk}" opacity=".55"/>
+      <path d="M 2 -74 Q 0 -72 -1 -75 Q 0.5 -78 3 -80 Z" fill="${C.beakDk}"/>
+      <circle cx="-3.2" cy="-94" r="1.1" fill="${C.beakDk}"/><circle cx="3.2" cy="-94" r="1.1" fill="${C.beakDk}"/>
     </g>
   </g>`;
 }
@@ -71,7 +73,9 @@ function legs(p) {
         <ellipse cx="0" cy="-4" rx="8" ry="5" fill="${C.leg}"/>
       </g>`;
   };
+  // au perchoir : « culottes » de plumes sur le haut des pattes, comme un vrai aigle
   const perch = [-1, 1].map((side) => `<path d="M ${side * hip} ${top} L ${side * 13} -4" stroke="${C.leg}" stroke-width="${6 * S}" stroke-linecap="round"/>
+      <path d="M ${L.r2(side * hip - 9)} ${L.r2(top - 2)} Q ${L.r2(side * hip - 11)} ${L.r2(top * 0.7)} ${L.r2(side * 13 - 6)} ${L.r2(top * 0.5)} L ${L.r2(side * 13 - 2)} ${L.r2(top * 0.56)} L ${L.r2(side * 13 + 2)} ${L.r2(top * 0.48)} L ${L.r2(side * 13 + 6)} ${L.r2(top * 0.55)} Q ${L.r2(side * hip + 11)} ${L.r2(top * 0.7)} ${L.r2(side * hip + 9)} ${L.r2(top - 2)} Z" fill="${C.dark}"/>
       <g transform="translate(${side * 13} 0)"><path d="M -9 2 Q -10 -6 -4 -6 M 0 3 Q 0 -6 0 -6 M 9 2 Q 10 -6 4 -6" stroke="${C.ink}" stroke-width="3" stroke-linecap="round" fill="none"/>
       <ellipse cx="0" cy="-4" rx="8" ry="5" fill="${C.leg}"/></g>`).join('');
   return `<g class="${p}-legs">${foot(-1)}${foot(1)}</g><g class="${p}-plegs">${perch}</g>`;

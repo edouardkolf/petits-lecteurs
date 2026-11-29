@@ -31,17 +31,17 @@ function dolphin(p) {
 
 /** Dauphin dressé hors de l'eau, tourné vers la gauche (vers l'objet) ; origine à la ligne d'eau. */
 function dolphinUp(p) {
+  // une seule silhouette : le front bombé (melon) se prolonge en rostre ; aileron dorsal sur le dos, couché vers la queue
   return `<g class="${p}">
-    <path d="M 22 -46 C 32 -50 40 -60 42 -70 C 34 -68 26 -62 21 -56 Z" fill="#3f86c6"/>
-    <path d="M -26 12 C -30 -28 -26 -60 -8 -78 C 4 -90 20 -88 26 -74 C 33 -56 32 -20 30 12 Z" fill="#4f9ad8"/>
+    <path d="M 29 -42 C 38 -38 46 -28 48 -15 C 41 -19 35 -21 30 -19 Z" fill="#3f86c6"/>
+    <path d="M -26 12 C -30 -20 -28 -44 -18 -57 C -28 -54 -42 -53 -49 -57 C -52 -61 -48 -65 -40 -67 C -30 -69 -21 -71 -15 -76 C -10 -88 6 -93 18 -85 C 31 -72 33 -32 30 12 Z" fill="#4f9ad8"/>
     <path d="M -22 12 C -24 -16 -20 -40 -12 -54 C -4 -44 -2 -20 -2 12 Z" fill="#dff1ff"/>
-    <path d="M -12 -70 C -28 -70 -42 -66 -50 -59 C -46 -52 -30 -51 -12 -53 Z" fill="#4f9ad8"/>
-    <path d="M -48 -57 C -38 -53 -26 -52 -13 -54 L -12 -51 C -28 -49 -42 -51 -48 -57 Z" fill="#dff1ff"/>
-    <path d="M -2 -80 C 6 -86 16 -84 20 -76" stroke="#86c3ef" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+    <path d="M -47 -58 C -38 -54 -27 -54 -17 -57 L -15 -53.5 C -28 -51 -40 -52 -47 -58 Z" fill="#dff1ff"/>
+    <path d="M -4 -84 C 4 -90 14 -88 19 -80" stroke="#86c3ef" stroke-width="4.5" stroke-linecap="round" fill="none"/>
     <circle cx="-15" cy="-60" r="4.6" fill="#ff9aa9" opacity=".55"/>
     <g class="${p}-eyes"><circle cx="-4" cy="-68" r="4.6" fill="#24496b"/><circle cx="-2.6" cy="-69.5" r="1.6" fill="#fff"/></g>
     <g class="${p}-happy" opacity="0"><path d="M -8.5 -67 Q -4 -72.5 0.5 -67" stroke="#24496b" stroke-width="2.4" stroke-linecap="round" fill="none"/></g>
-    <path d="M -46 -56 Q -32 -48 -17 -53" stroke="#24496b" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+    <path d="M -45 -59 Q -32 -53.5 -19 -58.5" stroke="#24496b" stroke-width="2.2" stroke-linecap="round" fill="none"/>
     <g transform="translate(-18 -26)"><g class="${p}-flip"><path d="M 0 0 C -14 -2 -24 -10 -29 -21 C -17 -17 -8 -13 2 -8 Z" fill="#3f86c6"/></g></g>
   </g>`;
 }

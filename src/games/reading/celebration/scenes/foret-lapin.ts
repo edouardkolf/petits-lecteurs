@@ -31,7 +31,9 @@ const C = {
 function rabbitSit(p) {
   return `<g class="${p}-squash">
     <circle cx="27" cy="-16" r="11" fill="#ffffff"/>
+    <ellipse cx="-22" cy="-17" rx="14" ry="16" fill="${C.fur}"/><ellipse cx="22" cy="-17" rx="14" ry="16" fill="${C.fur}"/>
     <ellipse cx="0" cy="-34" rx="29" ry="33" fill="${C.fur}"/>
+    <path d="M -27 -24 C -31 -16 -30 -8 -24 -4 M 27 -24 C 31 -16 30 -8 24 -4" stroke="${C.furDk}" stroke-width="1.8" stroke-linecap="round" fill="none" opacity=".55"/>
     <ellipse cx="0" cy="-30" rx="18" ry="24" fill="${C.belly}"/>
     <ellipse cx="-17" cy="-5" rx="15" ry="7.5" fill="${C.belly}"/><ellipse cx="17" cy="-5" rx="15" ry="7.5" fill="${C.belly}"/>
     <path d="M -24 -6 l 4 -3 M -18 -7 l 3 -3 M 24 -6 l -4 -3 M 18 -7 l -3 -3" stroke="${C.furDk}" stroke-width="1.6" stroke-linecap="round"/>
