@@ -20,12 +20,16 @@ const C = {
 const CLAW_X = 'Math.max(Math.min(hw*0.72,60),24)';
 
 function leg(side, i) {
+  // deux segments : la cuisse monte vers le genou, la patte fine redescend en pointe sur le sable
   const s = side;
   const y0 = -16 - i * 9;
   const x0 = s * (38 - i * 2);
-  const kx = s * (56 + i * 4);
-  const fx = s * (62 + i * 6);
-  return `<path d="M ${x0} ${y0} Q ${kx} ${y0 - 14} ${fx} ${-2 + i * 0}" stroke="${C.shellDk}" stroke-width="6.5" stroke-linecap="round" fill="none"/>`;
+  // pattes en éventail : genoux de plus en plus hauts et pointes de plus en plus écartées
+  const kx = s * [52, 58, 63][i];
+  const ky = [-28, -37, -46][i];
+  const fx = s * [58, 70, 82][i];
+  return `<path d="M ${x0} ${y0} Q ${(x0 + kx) / 2} ${ky - 8} ${kx} ${ky}" stroke="${C.shellDk}" stroke-width="8.5" stroke-linecap="round" fill="none"/>
+    <path d="M ${kx} ${ky} L ${fx} -1" stroke="${C.shellDk}" stroke-width="6.5" stroke-linecap="round" fill="none"/>`;
 }
 
 /** Corps du crabe (sans les bras), repère : milieu du dessous, au ras du sable. */

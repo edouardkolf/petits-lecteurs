@@ -179,7 +179,7 @@ const SQ_TAIL = (() => {
     return [0, 1].map((k) => u * u * u * seg[0][k] + 3 * u * u * t * seg[1][k] + 3 * u * t * t * seg[2][k] + t * t * t * seg[3][k]);
   };
   const pts = [];
-  const n = 18;
+  const n = 30;
   segs.forEach((seg, j) => {
     for (let i = j ? 1 : 0; i <= n; i += 1) pts.push(at(seg, i / n));
   });
@@ -195,7 +195,7 @@ const SQ_TAIL = (() => {
     const ny = (q[0] - r[0]) / l;
     const u = i / N;
     const w = 8 + 14 * Math.sin(Math.PI * Math.min(1, u * 1.2)) + (u > 0.8 ? 5 * (u - 0.8) / 0.2 : 0);
-    const tuft = i > 3 && i < N - 1 && i % 4 === 2 ? 5 : 0;
+    const tuft = i > 5 && i < N - 3 ? 5.5 * Math.abs(Math.sin((Math.PI * i) / 6)) : 0;
     out.push([p[0] + nx * (w + tuft), p[1] + ny * (w + tuft)]);
     inn.push([p[0] - nx * w * 0.9, p[1] - ny * w * 0.9]);
     mid.push([p[0] - nx * w * 0.2, p[1] - ny * w * 0.2]);

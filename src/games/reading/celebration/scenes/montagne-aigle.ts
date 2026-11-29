@@ -53,9 +53,9 @@ function eagle(p) {
       </g>
       <g class="${p}-happy" opacity="0"><path d="M -16.5 -104 Q -11.5 -110 -6.5 -104 M 6.5 -104 Q 11.5 -110 16.5 -104" stroke="${C.ink}" stroke-width="2.8" stroke-linecap="round" fill="none"/></g>
       <path d="M -19 -114 Q -12 -118 -5 -113 M 5 -113 Q 12 -118 19 -114" stroke="${C.headSh}" stroke-width="3.4" stroke-linecap="round" fill="none"/>
-      <path d="M -10 -99 Q 0 -104 10 -99 Q 12 -90 7 -84 Q 3 -80 2 -74 Q 0 -72 -1 -75 Q -2 -80 -7 -84 Q -12 -90 -10 -99 Z" fill="${C.beak}"/>
+      <path d="M -10 -99 Q 0 -104 10 -99 Q 12 -90 7 -84 Q 3 -82 2 -77.5 Q 0 -75.5 -1 -78.5 Q -2 -82 -7 -84 Q -12 -90 -10 -99 Z" fill="${C.beak}"/>
       <path d="M -8.5 -98.5 Q 0 -103 8.5 -98.5 Q 6 -95.5 0 -95.5 Q -6 -95.5 -8.5 -98.5 Z" fill="${C.beakDk}" opacity=".55"/>
-      <path d="M 2 -74 Q 0 -72 -1 -75 Q 0.5 -78 3 -80 Z" fill="${C.beakDk}"/>
+      <path d="M 2 -77.5 Q 0 -75.5 -1 -78.5 Q 0.5 -81 3 -82.5 Z" fill="${C.beakDk}"/>
       <circle cx="-3.2" cy="-94" r="1.1" fill="${C.beakDk}"/><circle cx="3.2" cy="-94" r="1.1" fill="${C.beakDk}"/>
     </g>
   </g>`;

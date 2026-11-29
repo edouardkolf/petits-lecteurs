@@ -68,11 +68,11 @@ function rabbitLeap() {
     <ellipse cx="64" cy="17" rx="10" ry="5" fill="${C.belly}"/>
     <circle cx="44" cy="-14" r="10" fill="#ffffff"/>
     <ellipse cx="6" cy="-4" rx="42" ry="22" fill="${C.fur}"/>
-    <ellipse cx="0" cy="6" rx="28" ry="11" fill="${C.belly}"/>
+    <ellipse cx="0" cy="9" rx="22" ry="8" fill="${C.belly}"/>
     <path d="M -24 8 C -36 14 -48 18 -58 18 C -60 22 -54 25 -46 24 C -36 22 -26 18 -18 14 Z" fill="${C.fur}"/>
-    <path d="M -28 -26 C -12 -40 18 -42 40 -36 C 30 -32 10 -30 -6 -26 Z" fill="${C.fur}"/>
-    <path d="M -24 -27 C -10 -36 14 -38 32 -35 C 20 -32 6 -30 -8 -27 Z" fill="${C.ear}"/>
-    <path d="M -30 -22 C -16 -30 8 -30 30 -26 C 20 -22 2 -20 -14 -18 Z" fill="${C.furDk}"/>
+    <path d="M -34 -26 C -22 -40 -2 -50 18 -52 C 8 -42 -10 -32 -24 -22 Z" fill="${C.furDk}"/>
+    <path d="M -40 -28 C -30 -46 -10 -60 10 -63 C 0 -52 -16 -38 -28 -24 Z" fill="${C.fur}"/>
+    <path d="M -34 -31 C -26 -44 -12 -54 2 -58 C -6 -49 -18 -38 -28 -29 Z" fill="${C.ear}"/>
     <circle cx="-38" cy="-12" r="21" fill="${C.fur}"/>
     <ellipse cx="-52" cy="-6" rx="9" ry="7" fill="${C.belly}"/>
     <circle cx="-41" cy="-16" r="4.6" fill="${C.ink}"/><circle cx="-42.4" cy="-17.6" r="1.6" fill="#fff"/>

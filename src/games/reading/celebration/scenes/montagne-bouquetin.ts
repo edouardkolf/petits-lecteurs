@@ -43,9 +43,9 @@ const C = {
 const HORN_PTS = (() => {
   // racine sous le haut du crâne, juste derrière l'œil : la corne sort du dessus de la tête
   const B = [58, -124];
-  const C1 = [62, -168];
-  const C2 = [22, -194];
-  const E = [-14, -170];
+  const C1 = [62, -162];
+  const C2 = [24, -186];
+  const E = [-10, -164];
   const bez = (t) => {
     const u = 1 - t;
     return [0, 1].map((k) => u * u * u * B[k] + 3 * u * u * t * C1[k] + 3 * u * t * t * C2[k] + t * t * t * E[k]);
@@ -104,6 +104,7 @@ function ibex(p) {
     ${leg(-24, `${p}-legB2`, true, true)}${leg(37, `${p}-legF2`, true, false)}
     <g transform="translate(-52 -80)"><g class="${p}-tail"><path d="M 0 0 C -7 -4 -9 -11 -6 -15 C -2 -10 2 -5 3 0 Z" fill="${C.back}"/></g></g>
     <path d="M -56 -64 C -58 -90 -32 -100 0 -98 C 28 -98 46 -90 52 -74 C 56 -58 48 -42 32 -40 L -40 -40 C -54 -42 -56 -52 -56 -64 Z" fill="${C.body}"/>
+    <ellipse cx="38" cy="-62" rx="17" ry="20" fill="${C.body}"/>
     <path d="M -54 -72 C -48 -92 -26 -98 0 -97 C 22 -97 38 -93 46 -84 C 30 -88 12 -88 -6 -86 C -26 -84 -44 -80 -54 -72 Z" fill="${C.back}"/>
     <path d="M -44 -46 C -20 -38 14 -38 36 -46 C 30 -40 14 -38 -4 -38 C -24 -38 -38 -40 -44 -46 Z" fill="${C.leg}" opacity=".55"/>
     ${leg(-36, `${p}-legB`, false, true)}${leg(24, `${p}-legF`, false, false)}

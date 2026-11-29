@@ -49,7 +49,7 @@ function leg(x, cls, far, hind) {
 function unicorn(p) {
   const M = C.mane;
   return `<g class="${p}-squash">
-    ${leg(-24, `${p}-legB2`, true, true)}${leg(34, `${p}-legF2`, true, false)}
+    ${leg(-19, `${p}-legB2`, true, true)}${leg(38, `${p}-legF2`, true, false)}
     <g transform="translate(-50 -72)"><g class="${p}-tail">
       <path d="M 0 0 C -22 -4 -32 14 -26 34 C -20 24 -12 16 0 10 Z" fill="${M[0]}"/>
       <path d="M 0 4 C -16 6 -22 24 -16 42 C -10 30 -4 20 4 12 Z" fill="${M[1]}"/>
