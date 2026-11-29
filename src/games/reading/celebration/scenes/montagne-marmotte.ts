@@ -38,6 +38,21 @@ function marmotArm(side) {
   </g></g></g>`;
 }
 
+/** Bras levés, coudes écartés autour de la tête (pose d'haltérophile) : les mains viennent sous l'objet, au plus près
+ *  de son centre, à la même place que les pattes de la maquette. Dessinés devant la tête, visibles de l'épaule à la main. */
+function marmotRaisedArm(side) {
+  const sg = side === 'L' ? -1 : 1;
+  const px = `{${sg}*Math.max(11,Math.min(30,hw*0.5/1.6))}`;
+  const sh = `${sg * 25} -64`;
+  const el = `${sg * 47} -90`;
+  return `<g class="ma-up${side}">
+    <path data-t="d=M ${sh} Q ${sg * 44} -70 ${el} Q ${sg * 48} -108 ${px} -116" stroke="${C.back}" stroke-width="12.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path data-t="d=M ${sh} Q ${sg * 44} -70 ${el}" stroke="${C.fur}" stroke-width="5" stroke-linecap="round" fill="none" opacity=".55"/>
+    <ellipse data-t="cx=${px}" cx="0" cy="-117" rx="8.6" ry="7.8" fill="#d9a774"/>
+    <path data-t="transform=translate(${px} 0)" d="M -4 -122 l 0 -3 M 0 -123 l 0 -3 M 4 -122 l 0 -3" stroke="#6b4526" stroke-width="1.6" stroke-linecap="round"/>
+  </g>`;
+}
+
 /** Marmotte de face, debout : tête large et plate, petites oreilles rondes sur les côtés,
  *  deux grandes incisives, dos et calotte foncés, queue courte. Repère : entre les pieds. */
 function marmot() {
@@ -71,6 +86,7 @@ function marmot() {
         <path d="M -27 -84 l -8 -1.5 M -27 -80 l -8 1.5 M 27 -84 l 8 -1.5 M 27 -80 l 8 1.5" stroke="#8a6a4c" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>
       </g>
     </g>
+    ${marmotRaisedArm('L')}${marmotRaisedArm('R')}
   </g>`;
 }
 
@@ -120,8 +136,9 @@ function css() {
   ]);
   c += anim('ma-face', [[0, { x: 0 }], [0.1, { x: -5 }, 'io'], [0.3, { x: -5 }, 'io'], [0.42, { x: 5 }, 'io'], [0.58, { x: 5 }, 'io'], [0.7, { x: 0 }]]);
   c += anim('ma-head', [[1.3, { r: 0 }], [1.55, { r: -5 }], [1.85, { r: 5 }], [2.1, { r: 0 }]], { origin: '0 -70px' });
-  c += anim('ma-armL', [[0, { r: 8 }], [0.69, { r: 8 }, 'step'], [0.7, { r: 180 }], [2.0, { r: 180 }]]);
-  c += anim('ma-armR', [[0, { r: -8 }], [0.69, { r: -8 }, 'step'], [0.7, { r: -180 }], [2.0, { r: -180 }]]);
+  c += anim('ma-armL', [[0, { r: 8, o: 1 }], [0.69, { r: 8, o: 1 }, 'step'], [0.7, { r: 8, o: 0 }]]);
+  c += anim('ma-armR', [[0, { r: -8, o: 1 }], [0.69, { r: -8, o: 1 }, 'step'], [0.7, { r: -8, o: 0 }]]);
+  c += anim('ma-upL', [[0, { o: 0 }], [0.69, { o: 0 }, 'step'], [0.7, { o: 1 }]]) + anim('ma-upR', [[0, { o: 0 }], [0.69, { o: 0 }, 'step'], [0.7, { o: 1 }]]);
   c += anim('ma-tail', [[0, { r: 0 }], [1.2, { r: 0 }, 'io'], [1.4, { r: 14 }, 'io'], [1.6, { r: -6 }, 'io'], [1.8, { r: 12 }, 'io'], [2.0, { r: 0 }], [2.2, { r: 0 }, 'io'], [2.4, { r: 14 }, 'io'], [2.6, { r: 0 }]], { origin: '24px -14px' });
   c += anim('ma-m', [
     [0, { y: 120 }],

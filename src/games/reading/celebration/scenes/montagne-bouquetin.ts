@@ -41,10 +41,11 @@ const C = {
 
 /** Corne épaisse, en arc vers l'arrière, bourrelets sur le bord avant (génération par échantillonnage). */
 const HORN_PTS = (() => {
-  const B = [50, -116];
-  const C1 = [56, -170];
-  const C2 = [10, -200];
-  const E = [-28, -176];
+  // racine sous le haut du crâne, juste derrière l'œil : la corne sort du dessus de la tête
+  const B = [58, -124];
+  const C1 = [62, -168];
+  const C2 = [22, -194];
+  const E = [-14, -170];
   const bez = (t) => {
     const u = 1 - t;
     return [0, 1].map((k) => u * u * u * B[k] + 3 * u * u * t * C1[k] + 3 * u * t * t * C2[k] + t * t * t * E[k]);
@@ -62,7 +63,7 @@ const HORN_PTS = (() => {
     const l = Math.hypot(dx, dy);
     const nx = -dy / l; // normale vers l extérieur (côté avant/haut de l arc)
     const ny = dx / l;
-    const w = 11 * (1 - t) + 2.5 * t;
+    const w = 10 * (1 - t) + 2.5 * t;
     const bump = i > 1 && i < n - 2 && i % 3 === 0 ? 3.2 * (1 - t * 0.6) : 0;
     outer.push([p[0] + nx * (w + bump), p[1] + ny * (w + bump)]);
     inner.push([p[0] - nx * w, p[1] - ny * w]);
@@ -81,36 +82,44 @@ function horn(dx, dy, fill, ridges) {
     ${ridges ? `<path d="M ${outer.slice(2, 18).map(([x, y]) => `${L.r2(x - 2)} ${L.r2(y + 3)}`).join(' L ')}" stroke="${C.hornLt}" stroke-width="3" stroke-linecap="round" fill="none"/>` : ''}${rid}</g>`;
 }
 
-function leg(x, cls, far) {
+function leg(x, cls, far, hind) {
+  // patte fuselée : haut charnu, genou (avant) ou jarret (arrière, cassé vers l'arrière), canon fin, sabot fendu
+  const up = far ? C.back : C.body;
+  const lo = far ? '#463828' : C.leg;
+  const top = hind
+    ? `<path d="M -10 -2 C -11 10 -9 20 -6 27 L 2 27 C 5 18 8 8 8 -2 Z" fill="${up}"/>`
+    : `<path d="M -7.5 -2 C -7.5 10 -6.5 18 -5 25 L 5 25 C 6.5 18 7.5 10 7.5 -2 Z" fill="${up}"/>`;
+  const low = hind
+    ? `<path d="M -6.5 24 C -7 30 -4.5 36 -3.6 42 L 3.6 42 C 3 36 2.5 30 2.5 24 Z" fill="${lo}"/><circle cx="-2" cy="26" r="4.6" fill="${lo}"/>`
+    : `<path d="M -4.6 23 L -3.8 42 L 3.8 42 L 4.6 23 Z" fill="${lo}"/><circle cx="0" cy="25" r="5" fill="${lo}"/>`;
   return `<g transform="translate(${x} -48)"><g class="${cls}">
-    <path d="M 0 0 L 0 24" stroke="${far ? C.back : C.body}" stroke-width="15" stroke-linecap="round"/>
-    <path d="M 0 20 L 0 42" stroke="${far ? '#463828' : C.leg}" stroke-width="11" stroke-linecap="round"/>
-    <path d="M -6.5 41 L 6.5 41 L 7 48 L -6.5 48 Z" fill="${C.hoof}" stroke="${C.hoof}" stroke-width="2" stroke-linejoin="round"/>
+    ${top}${low}
+    <path d="M -6 41 L 6 41 L 6.6 48 L 0.9 48 L 0 44.6 L -0.9 48 L -6.6 48 Z" fill="${C.hoof}" stroke="${C.hoof}" stroke-width="1.4" stroke-linejoin="round"/>
   </g></g>`;
 }
 
 /** Bouquetin des Alpes de profil, tourné vers la droite ; repère : entre les sabots. */
 function ibex(p) {
   return `<g class="${p}-squash">
-    ${leg(-26, `${p}-legB2`, true)}${leg(34, `${p}-legF2`, true)}
+    ${leg(-24, `${p}-legB2`, true, true)}${leg(37, `${p}-legF2`, true, false)}
     <g transform="translate(-52 -80)"><g class="${p}-tail"><path d="M 0 0 C -7 -4 -9 -11 -6 -15 C -2 -10 2 -5 3 0 Z" fill="${C.back}"/></g></g>
     <path d="M -56 -64 C -58 -90 -32 -100 0 -98 C 28 -98 46 -90 52 -74 C 56 -58 48 -42 32 -40 L -40 -40 C -54 -42 -56 -52 -56 -64 Z" fill="${C.body}"/>
     <path d="M -54 -72 C -48 -92 -26 -98 0 -97 C 22 -97 38 -93 46 -84 C 30 -88 12 -88 -6 -86 C -26 -84 -44 -80 -54 -72 Z" fill="${C.back}"/>
     <path d="M -44 -46 C -20 -38 14 -38 36 -46 C 30 -40 14 -38 -4 -38 C -24 -38 -38 -40 -44 -46 Z" fill="${C.leg}" opacity=".55"/>
-    ${leg(-36, `${p}-legB`, false)}${leg(24, `${p}-legF`, false)}
+    ${leg(-36, `${p}-legB`, false, true)}${leg(24, `${p}-legF`, false, false)}
     <g class="${p}-head">
-      ${horn(-9, 3, C.hornFar, false)}
+      ${horn(-7, 2, C.hornFar, false)}
+      <path d="M 16 -86 C 26 -102 38 -116 50 -121 L 66 -103 C 58 -92 50 -78 44 -60 Z" fill="${C.body}"/>
       ${horn(0, 0, C.horn, true)}
-      <path d="M 18 -88 C 28 -104 40 -116 50 -122 L 70 -110 C 60 -98 50 -80 44 -60 Z" fill="${C.body}"/>
-      <path d="M 40 -118 C 34 -120 28 -118 24 -112 C 30 -110 36 -110 42 -112 Z" fill="${C.back}"/>
-      <ellipse cx="62" cy="-114" rx="19" ry="16" fill="${C.body}"/>
-      <ellipse cx="77" cy="-106" rx="12" ry="10" fill="${C.muzzle}"/>
-      <path d="M 66 -97 C 70 -92 70 -86 66 -82 C 63 -86 62 -92 63 -97 Z" fill="${C.leg}"/>
-      <ellipse cx="85.5" cy="-109" rx="2.6" ry="2" fill="${C.ink}"/>
-      <path d="M 79 -101 Q 83 -99 86 -102" stroke="${C.ink}" stroke-width="1.8" stroke-linecap="round" fill="none"/>
-      <circle cx="68" cy="-104" r="4.2" fill="#ff8f7a" opacity=".45"/>
-      <g class="${p}-eyes"><circle cx="63" cy="-118" r="4.9" fill="${C.ink}"/><circle cx="64.6" cy="-119.8" r="1.7" fill="#fff"/></g>
-      <g class="${p}-happy" opacity="0"><path d="M 58.5 -117 Q 63 -123 67.5 -117" stroke="${C.ink}" stroke-width="2.6" stroke-linecap="round" fill="none"/></g>
+      <path d="M 46 -119 C 46 -130 56 -135 64 -133 C 72 -131 78 -125 84 -117 C 90 -111 91 -103 85 -99 C 79 -96 71 -97 63 -101 C 53 -106 46 -111 46 -119 Z" fill="${C.body}"/>
+      <path d="M 49 -124 C 42 -128 34 -128 28 -124 C 34 -119 42 -118 50 -119 Z" fill="${C.back}"/>
+      <path d="M 75 -114 C 81 -116 88 -113 90 -107 C 91 -102 87 -99 82 -99 C 77 -99 73 -103 73 -108 C 73 -111 74 -113 75 -114 Z" fill="${C.muzzle}"/>
+      <path d="M 66 -101 C 64 -94 64 -88 67 -83 C 70 -88 72 -94 73 -99 Z" fill="${C.leg}"/>
+      <ellipse cx="87.5" cy="-109" rx="1.8" ry="1.4" fill="${C.ink}"/>
+      <path d="M 80 -102.5 Q 84 -100.5 87 -103" stroke="${C.ink}" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+      <circle cx="72" cy="-108" r="3.6" fill="#ff8f7a" opacity=".45"/>
+      <g class="${p}-eyes"><circle cx="68" cy="-118" r="4.4" fill="${C.ink}"/><circle cx="69.5" cy="-119.6" r="1.5" fill="#fff"/></g>
+      <g class="${p}-happy" opacity="0"><path d="M 64 -117 Q 68 -122.5 72 -117" stroke="${C.ink}" stroke-width="2.4" stroke-linecap="round" fill="none"/></g>
     </g>
   </g>`;
 }
