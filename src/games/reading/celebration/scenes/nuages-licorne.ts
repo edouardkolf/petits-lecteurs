@@ -35,38 +35,41 @@ const C = {
   mane: ['#ff9ec4', '#c9a6ff', '#8fd0ff', '#9eeccb', '#ffe08a'],
 };
 
-function leg(x, cls, far) {
+function leg(x, cls, far, hind) {
+  // patte fine de cheval : cuisse/avant-bras, genou (avant) ou jarret (arrière), boulet, sabot arrondi
+  const d = hind
+    ? 'M -9 -4 C -10 8 -8 16 -6 22 C -7 27 -5 31 -4.6 35 C -5.4 37 -5.4 39 -4.8 40 L 4.8 40 C 5.4 38 5 36 4.4 35 C 4.2 30 4 26 3.4 21 C 7 14 9 6 9 -4 Z'
+    : 'M -7 -4 C -7 8 -6.4 15 -5.6 20 C -6.4 24 -5.4 30 -4.6 35 C -5.4 37 -5.4 39 -4.8 40 L 4.8 40 C 5.4 38 5.4 37 4.6 35 C 5.4 30 6.4 24 5.6 20 C 6.4 15 7 8 7 -4 Z';
   return `<g transform="translate(${x} -46)"><g class="${cls}">
-    <rect x="-5.5" y="-4" width="11" height="44" rx="5.5" fill="${far ? C.shade : C.body}" class="un-ol"/>
-    <path d="M -6 38 L 6 38 L 6.5 46 L -6.5 46 Z" fill="${C.hoof}" stroke="${C.hoof}" stroke-width="2" stroke-linejoin="round"/>
+    <path d="${d}" fill="${far ? C.shade : C.body}" class="un-ol"/>
+    ${far ? '' : `<path d="${hind ? 'M -10.6 -8 L 10.6 -8 L 10.2 9 L 8.4 11 L -8.4 11 L -10.2 9 Z' : 'M -8.6 -8 L 8.6 -8 L 8.2 9 L 6.6 11 L -6.6 11 L -8.2 9 Z'}" fill="${C.body}"/>`}
+    <path d="M -6 38 L 6 38 C 7 41 7.4 44 7 46 L -7 46 C -7.4 44 -7 41 -6 38 Z" fill="${C.hoof}" stroke="${C.hoof}" stroke-width="1.6" stroke-linejoin="round"/>
   </g></g>`;
 }
-
-/** Licorne de profil, tournée vers la droite ; repère : entre les sabots. */
 function unicorn(p) {
   const M = C.mane;
   return `<g class="${p}-squash">
-    ${leg(-26, `${p}-legB2`, true)}${leg(32, `${p}-legF2`, true)}
+    ${leg(-19, `${p}-legB2`, true, true)}${leg(38, `${p}-legF2`, true, false)}
     <g transform="translate(-50 -72)"><g class="${p}-tail">
       <path d="M 0 0 C -22 -4 -32 14 -26 34 C -20 24 -12 16 0 10 Z" fill="${M[0]}"/>
       <path d="M 0 4 C -16 6 -22 24 -16 42 C -10 30 -4 20 4 12 Z" fill="${M[1]}"/>
       <path d="M 2 8 C -8 14 -10 30 -4 46 C 0 34 4 24 8 14 Z" fill="${M[2]}"/>
     </g></g>
-    <ellipse cx="-6" cy="-62" rx="47" ry="27" fill="${C.body}" class="un-ol"/>
+    <path d="M -53 -60 C -55 -80 -44 -90 -28 -88 C -14 -86 0 -84 14 -86 C 32 -89 46 -80 48 -64 C 50 -50 42 -38 26 -36 C 10 -34 -14 -34 -30 -36 C -46 -38 -52 -48 -53 -60 Z" fill="${C.body}" class="un-ol"/>
+    ${leg(-36, `${p}-legB`, false, true)}${leg(24, `${p}-legF`, false, false)}
     <path d="M -50 -54 C -40 -38 20 -34 40 -50 C 36 -38 20 -34 -6 -34 C -30 -34 -46 -42 -50 -54 Z" fill="${C.shade}"/>
-    ${leg(-36, `${p}-legB`, false)}${leg(24, `${p}-legF`, false)}
     <g class="${p}-head">
       <path d="M 18 -80 C 26 -96 34 -112 44 -122 L 66 -112 C 56 -100 46 -82 40 -60 Z" fill="${C.body}" class="un-ol"/>
-      <ellipse cx="56" cy="-116" rx="22" ry="18" fill="${C.body}" class="un-ol"/>
+      <path d="M 38 -118 C 38 -130 49 -137 60 -135 C 68 -133 74 -127 80 -119 C 87 -112 89 -104 83 -99 C 77 -95 66 -97 58 -100 C 47 -104 38 -109 38 -118 Z" fill="${C.body}" class="un-ol"/>
       <path d="M 22 -78 C 30 -94 38 -108 46 -118 L 62 -110 C 52 -98 44 -82 38 -62 Z" fill="${C.body}"/>
       <ellipse cx="22" cy="-68" rx="19" ry="14" fill="${C.body}"/>
-      <ellipse cx="72" cy="-107" rx="13" ry="11" fill="${C.muzzle}"/>
-      <ellipse cx="78" cy="-110" rx="1.8" ry="2.4" fill="#e59ab0"/>
-      <path d="M 70 -101 Q 75 -98 80 -102" stroke="${C.ink}" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+      <path d="M 72 -116 C 79 -117 86 -112 86 -106 C 86 -100 81 -98 76 -98.5 C 70 -99 67 -103 67 -108 C 67 -112 69 -115 72 -116 Z" fill="${C.muzzle}"/>
+      <ellipse cx="81" cy="-109" rx="1.7" ry="2.3" fill="#e59ab0"/>
+      <path d="M 74 -102 Q 78 -99.5 82 -102.5" stroke="${C.ink}" stroke-width="1.8" stroke-linecap="round" fill="none"/>
       <path d="M 38 -128 L 40 -146 L 50 -132 Z" fill="${C.body}" class="un-ol"/><path d="M 41 -131 L 42 -141 L 47 -133 Z" fill="${C.muzzle}"/>
       <path d="M 54 -134 L 66 -176 L 64 -132 Z" fill="${C.horn}"/>
       <path d="M 55.5 -139 L 64.5 -142 M 57 -148 L 64.8 -151 M 59 -157 L 65.2 -160 M 61.5 -166 L 65.6 -168" stroke="${C.hornDk}" stroke-width="2.4" stroke-linecap="round"/>
-      <circle cx="62" cy="-104" r="4.4" fill="#ff9ab0" opacity=".55"/>
+      <circle cx="64" cy="-108" r="4.2" fill="#ff9ab0" opacity=".55"/>
       <g class="${p}-eyes"><circle cx="58" cy="-120" r="5.4" fill="${C.ink}"/><circle cx="59.8" cy="-122" r="1.9" fill="#fff"/>
         <path d="M 55 -125 l -3 -3 M 58 -126 l -1 -4" stroke="${C.ink}" stroke-width="1.6" stroke-linecap="round"/></g>
       <g class="${p}-happy" opacity="0"><path d="M 53 -119 Q 58 -125 63 -119" stroke="${C.ink}" stroke-width="2.6" stroke-linecap="round" fill="none"/></g>

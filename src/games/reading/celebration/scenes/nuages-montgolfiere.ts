@@ -43,7 +43,7 @@ function path(step = 0.1) {
 }
 
 function bird() {
-  return `<g transform="translate(1 -35) scale(1.55)">
+  return `<g transform="translate(1 -30.5) scale(1.55)">
     <circle r="9" fill="#5fb3f0"/>
     <ellipse cx="2.4" cy="3" rx="5" ry="4.2" fill="#e4f4ff"/>
     <path d="M -2 -7.5 Q 0 -12 3 -10 Q 1 -9 1 -7.5 Z" fill="#3f97da"/>

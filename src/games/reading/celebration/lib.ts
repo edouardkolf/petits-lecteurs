@@ -167,6 +167,52 @@ const SQ = {
   ear: '#f7ad8e',
 };
 
+/** Queue en panache : deux arcs de Bézier (de la croupe vers le haut, puis la pointe recourbée vers l'extérieur, loin de la
+ *  tête), largeur qui enfle au milieu, touffes sur le bord extérieur. Repère : la base de la queue. */
+const SQ_TAIL = (() => {
+  const segs = [
+    [[0, 0], [30, 2], [42, -38], [30, -70]],
+    [[30, -70], [22, -92], [34, -108], [48, -100]],
+  ];
+  const at = (seg, t) => {
+    const u = 1 - t;
+    return [0, 1].map((k) => u * u * u * seg[0][k] + 3 * u * u * t * seg[1][k] + 3 * u * t * t * seg[2][k] + t * t * t * seg[3][k]);
+  };
+  const pts = [];
+  const n = 30;
+  segs.forEach((seg, j) => {
+    for (let i = j ? 1 : 0; i <= n; i += 1) pts.push(at(seg, i / n));
+  });
+  const N = pts.length - 1;
+  const out = [];
+  const inn = [];
+  const mid = [];
+  pts.forEach((p, i) => {
+    const q = pts[Math.min(N, i + 1)];
+    const r = pts[Math.max(0, i - 1)];
+    const l = Math.hypot(q[0] - r[0], q[1] - r[1]);
+    const nx = -(q[1] - r[1]) / l; // normale côté extérieur (dos de la queue)
+    const ny = (q[0] - r[0]) / l;
+    const u = i / N;
+    const w = 8 + 14 * Math.sin(Math.PI * Math.min(1, u * 1.2)) + (u > 0.8 ? 5 * (u - 0.8) / 0.2 : 0);
+    const tuft = i > 5 && i < N - 3 ? 5.5 * Math.abs(Math.sin((Math.PI * i) / 6)) : 0;
+    out.push([p[0] + nx * (w + tuft), p[1] + ny * (w + tuft)]);
+    inn.push([p[0] - nx * w * 0.9, p[1] - ny * w * 0.9]);
+    mid.push([p[0] - nx * w * 0.2, p[1] - ny * w * 0.2]);
+  });
+  const P = (a) => a.map(([x, y]) => `${r2(x)} ${r2(y)}`);
+  // contour lissé : courbes quadratiques passant par les milieux
+  const smooth = (a) => {
+    let d = `M ${r2(a[0][0])} ${r2(a[0][1])}`;
+    for (let i = 1; i < a.length - 1; i += 1) d += ` Q ${r2(a[i][0])} ${r2(a[i][1])} ${r2((a[i][0] + a[i + 1][0]) / 2)} ${r2((a[i][1] + a[i + 1][1]) / 2)}`;
+    return `${d} L ${r2(a[a.length - 1][0])} ${r2(a[a.length - 1][1])}`;
+  };
+  const tip = pts[N];
+  const body = `${smooth(out)} Q ${r2(tip[0] + 10)} ${r2(tip[1] + 6)} ${r2(inn[N][0])} ${r2(inn[N][1])} ${smooth(inn.slice().reverse()).replace(/^M/, 'L')} Z`;
+  const stripe = smooth(mid.slice(3, N - 4));
+  return { body, stripe, P };
+})();
+
 function squirrelArm(p, side) {
   return `<g transform="translate(${side === 'L' ? -15 : 15} -50)"><g class="${p}-arm${side}">
       <path d="M 0 0 L 0 39" stroke="${SQ.furDark}" stroke-width="11.5" stroke-linecap="round"/>
@@ -177,20 +223,19 @@ function squirrelArm(p, side) {
 /** Écureuil de face. parts : 'back' (queue, pieds, corps), 'head', 'arms', ou tout. */
 function squirrel(p, { parts = 'all' } = {}) {
   const back = `<g transform="translate(13 -20)"><g class="${p}-tail">
-      <path d="M 0 0 C 34 2 48 -26 43 -54 C 39 -78 18 -88 5 -77" stroke="${SQ.fur}" stroke-width="30" stroke-linecap="round" fill="none"/>
-      <path d="M 9 -5 C 30 -8 39 -28 36 -50" stroke="${SQ.furLight}" stroke-width="8" stroke-linecap="round" fill="none" opacity=".85"/>
-      <path d="M 22 -82 C 14 -88 4 -86 -2 -80" stroke="${SQ.furDark}" stroke-width="6" stroke-linecap="round" fill="none" opacity=".5"/>
+      <path d="${SQ_TAIL.body}" fill="${SQ.fur}" stroke="${SQ.fur}" stroke-width="2" stroke-linejoin="round"/>
+      <path d="${SQ_TAIL.stripe}" stroke="${SQ.furLight}" stroke-width="7" stroke-linecap="round" fill="none" opacity=".85"/>
     </g></g>
     <ellipse cx="-11" cy="-3.5" rx="10.5" ry="5.5" fill="${SQ.furDark}"/>
     <ellipse cx="11" cy="-3.5" rx="10.5" ry="5.5" fill="${SQ.furDark}"/>
     <ellipse cx="0" cy="-31" rx="23" ry="27" fill="${SQ.fur}"/>
     <ellipse cx="0" cy="-27" rx="14" ry="18" fill="${SQ.cream}"/>`;
   const head = `<g class="${p}-head">
-      <path d="M -23 -88 Q -29 -116 -14 -113 Q -7 -104 -8 -96 Z" fill="${SQ.fur}"/>
-      <path d="M 23 -88 Q 29 -116 14 -113 Q 7 -104 8 -96 Z" fill="${SQ.fur}"/>
-      <path d="M -20 -93 Q -23 -108 -15 -107 Q -11 -102 -11 -97 Z" fill="${SQ.ear}"/>
-      <path d="M 20 -93 Q 23 -108 15 -107 Q 11 -102 11 -97 Z" fill="${SQ.ear}"/>
-      <path d="M -23 -108 Q -28 -122 -17 -127 Q -19 -119 -12 -112 Z M 23 -108 Q 28 -122 17 -127 Q 19 -119 12 -112 Z" fill="${SQ.furDark}"/>
+      <path d="M -24 -86 Q -27 -108 -18 -116 Q -10 -106 -6 -96 Z" fill="${SQ.fur}"/>
+      <path d="M 24 -86 Q 27 -108 18 -116 Q 10 -106 6 -96 Z" fill="${SQ.fur}"/>
+      <path d="M -20 -92 Q -22 -105 -17.5 -109 Q -13 -102 -11 -96 Z" fill="${SQ.ear}"/>
+      <path d="M 20 -92 Q 22 -105 17.5 -109 Q 13 -102 11 -96 Z" fill="${SQ.ear}"/>
+      <path d="M -21 -111 Q -24 -122 -18 -128 Q -18 -121 -13 -113 Q -16 -110 -21 -111 Z M 21 -111 Q 24 -122 18 -128 Q 18 -121 13 -113 Q 16 -110 21 -111 Z" fill="${SQ.furDark}"/>
       <circle cx="0" cy="-77" r="25" fill="${SQ.fur}"/>
       <ellipse cx="0" cy="-66" rx="15" ry="11" fill="${SQ.cream}"/>
       <circle cx="-17" cy="-68" r="4.6" fill="#ff8f7a" opacity=".5"/>

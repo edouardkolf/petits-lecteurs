@@ -62,17 +62,18 @@ function hedgehog(p) {
     <g class="${p}-head">
       <circle cx="-25" cy="-90" r="8" fill="${C.face}"/><circle cx="25" cy="-90" r="8" fill="${C.face}"/>
       <circle cx="-25" cy="-90" r="4.2" fill="#e9a99a"/><circle cx="25" cy="-90" r="4.2" fill="#e9a99a"/>
-      <path d="M -32 -70 C -32 -92 -16 -100 0 -100 C 16 -100 32 -92 32 -70 C 32 -56 18 -46 0 -46 C -18 -46 -32 -56 -32 -70 Z" fill="${C.face}"/>
-      <path d="M -30 -80 L -24 -92 L -18 -84 L -12 -98 L -6 -88 L 0 -101 L 6 -88 L 12 -98 L 18 -84 L 24 -92 L 30 -80 C 26 -96 14 -104 0 -104 C -14 -104 -26 -96 -30 -80 Z" fill="${C.spine}" stroke="${C.spine}" stroke-width="2" stroke-linejoin="round"/>
-      <ellipse cx="0" cy="-56" rx="13" ry="10" fill="#fbe8cc"/>
-      <circle cx="-21" cy="-62" r="5" fill="#ff8f7a" opacity=".45"/><circle cx="21" cy="-62" r="5" fill="#ff8f7a" opacity=".45"/>
+      <ellipse cx="0" cy="-45" rx="13" ry="4.5" fill="#d9ad78" opacity=".7"/>
+      <path d="M -31 -80 C -31 -95 -16 -101 0 -101 C 16 -101 31 -95 31 -80 C 31 -70 19 -62 11 -53 C 7 -48 -7 -48 -11 -53 C -19 -62 -31 -70 -31 -80 Z" fill="${C.face}" stroke="#e2bb88" stroke-width="1.6"/>
+      <path d="M -30 -82 L -24 -93 L -18 -86 L -12 -99 L -6 -89 L 0 -102 L 6 -89 L 12 -99 L 18 -86 L 24 -93 L 30 -82 C 26 -97 14 -105 0 -105 C -14 -105 -26 -97 -30 -82 Z" fill="${C.spine}" stroke="${C.spine}" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M -4.5 -74 C -5 -66 -6 -60 -6 -56 L 6 -56 C 6 -60 5 -66 4.5 -74 C 2 -76 -2 -76 -4.5 -74 Z" fill="#fbe8cc"/>
+      <circle cx="-20" cy="-69" r="4.6" fill="#ff8f7a" opacity=".45"/><circle cx="20" cy="-69" r="4.6" fill="#ff8f7a" opacity=".45"/>
       <g class="${p}-eyes">
-        <circle cx="-12" cy="-73" r="5" fill="${C.ink}"/><circle cx="12" cy="-73" r="5" fill="${C.ink}"/>
-        <circle cx="-10.4" cy="-74.8" r="1.8" fill="#fff"/><circle cx="13.6" cy="-74.8" r="1.8" fill="#fff"/>
+        <circle cx="-11" cy="-77" r="4.8" fill="${C.ink}"/><circle cx="11" cy="-77" r="4.8" fill="${C.ink}"/>
+        <circle cx="-9.4" cy="-78.8" r="1.7" fill="#fff"/><circle cx="12.6" cy="-78.8" r="1.7" fill="#fff"/>
       </g>
-      <g class="${p}-happy" opacity="0"><path d="M -16 -72 Q -12 -78 -8 -72 M 8 -72 Q 12 -78 16 -72" stroke="${C.ink}" stroke-width="2.8" stroke-linecap="round" fill="none"/></g>
-      <ellipse cx="0" cy="-61" rx="5.8" ry="4.4" fill="#2b1d14"/><ellipse cx="-1.6" cy="-62.4" rx="1.8" ry="1.1" fill="#fff" opacity=".7"/>
-      <path d="M -5 -52 Q 0 -48 5 -52" stroke="${C.ink}" stroke-width="2" stroke-linecap="round" fill="none"/>
+      <g class="${p}-happy" opacity="0"><path d="M -15 -76 Q -11 -82 -7 -76 M 7 -76 Q 11 -82 15 -76" stroke="${C.ink}" stroke-width="2.8" stroke-linecap="round" fill="none"/></g>
+      <ellipse cx="0" cy="-52" rx="5.6" ry="4.4" fill="#2b1d14"/><ellipse cx="-1.6" cy="-53.4" rx="1.8" ry="1.1" fill="#fff" opacity=".7"/>
+      <path d="M -3.5 -46.5 Q 0 -44.5 3.5 -46.5" stroke="${C.ink}" stroke-width="1.7" stroke-linecap="round" fill="none"/>
     </g>
   </g>`;
 }

@@ -20,20 +20,23 @@ function whale(p, { under = false } = {}) {
     <path d="M -168 92 C -176 34 -128 -4 -52 -6 C 30 -8 120 12 178 64 C 196 80 200 110 190 140 L -150 150 C -164 130 -168 110 -168 92 Z" fill="${C.body}"/>
     <path d="M -166 96 C -150 118 -100 128 -40 126 L -40 150 L -150 150 C -162 132 -166 114 -166 96 Z" fill="${C.belly}"/>
     <path d="M -150 120 L -60 128 M -146 134 L -60 140" stroke="#b7cdea" stroke-width="3" stroke-linecap="round"/>
+    <path d="M -78 78 C -56 84 -36 100 -22 124 C -24 130 -30 130 -36 126 C -54 114 -70 100 -82 90 C -86 84 -84 79 -78 78 Z" fill="${C.bodyDk}"/>
+    <path d="M -76 84 C -60 90 -46 102 -34 118" stroke="#7d97db" stroke-width="3" stroke-linecap="round" fill="none" opacity=".7"/>
+    <path d="M 70 6 C 82 0 92 2 100 10 C 92 12 82 14 74 16 Z" fill="${C.bodyDk}"/>
     ${under ? '' : `
     <path d="M -120 6 C -80 -6 -30 -10 20 -6" stroke="#7d97db" stroke-width="7" stroke-linecap="round" fill="none"/>
     <ellipse cx="0" cy="-2" rx="9" ry="3.6" fill="${C.bodyDk}"/>
     <circle cx="-126" cy="40" r="8" fill="#ff9aa9" opacity=".55"/>
     <g class="${p}-eyes"><circle cx="-104" cy="22" r="8.6" fill="${C.ink}"/><circle cx="-101" cy="18.8" r="3" fill="#fff"/></g>
     <g class="${p}-happy" opacity="0"><path d="M -113 24 Q -104 13 -95 24" stroke="${C.ink}" stroke-width="3.4" stroke-linecap="round" fill="none"/></g>
-    <path d="M -164 46 Q -148 60 -128 54" stroke="${C.ink}" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+    <path d="M -165 44 Q -146 64 -116 56" stroke="${C.ink}" stroke-width="3.2" stroke-linecap="round" fill="none"/>
     <path d="M 40 10 C 56 14 70 20 80 28" stroke="#7d97db" stroke-width="5" stroke-linecap="round" fill="none" opacity=".7"/>`}
   </g>`;
 }
 
 function fluke() {
   return `<g>
-    <path d="M -10 80 C -8 40 -4 10 0 -6 C 4 10 10 40 12 80 Z" fill="${C.fluke}"/>
+    <path d="M -30 80 C -24 50 -12 20 -5 -2 L 5 -2 C 7 22 14 50 22 80 Z" fill="${C.fluke}"/>
     <path d="M 0 -4 C -12 -22 -34 -30 -52 -26 C -40 -18 -26 -10 -6 4 Z" fill="${C.fluke}"/>
     <path d="M 0 -4 C 12 -22 34 -30 52 -26 C 40 -18 26 -10 6 4 Z" fill="${C.fluke}"/>
     <path d="M -46 -25 C -32 -24 -18 -16 -6 -6" stroke="#7d97db" stroke-width="3" stroke-linecap="round" fill="none"/>
