@@ -19,6 +19,7 @@ import {
 } from '../../socle/storage/puzzles';
 import type { GameEndReason } from '../../socle/storage/types';
 import { Emoji } from '../../socle/ui/Emoji';
+import { GameBackdrop } from '../../screens/map/GameBackdrop';
 import { GameIcon } from '../../socle/ui/icons/GameIcon';
 import { Icon } from '../../socle/ui/icons/Icon';
 import { IconButton } from '../../socle/ui/IconButton';
@@ -219,6 +220,7 @@ export function PuzzleScreen({ game }: PuzzleScreenProps) {
   if (phase === 'choose') {
     return (
       <div class="screen screen--puzzle" data-testid="puzzle" data-game={game} data-phase="choose" data-preset={preset}>
+        <GameBackdrop veil="soft" />
         <div class="puzzle-topbar">{homeButton}</div>
         {pause.overlay}
         <div class="puzzle-choose">
@@ -232,7 +234,7 @@ export function PuzzleScreen({ game }: PuzzleScreenProps) {
                 <button
                   key={p}
                   type="button"
-                  class={`puzzle-door puzzle-door--${p}${last ? ' puzzle-door--last' : ''}`}
+                  class={`relief puzzle-door puzzle-door--${p}${last ? ' puzzle-door--last' : ''}`}
                   aria-label={`Jouer, ${STAR_COUNT[p]} étoile${STAR_COUNT[p] > 1 ? 's' : ''}`}
                   data-testid={`puzzle-preset-${p}`}
                   data-last={last ? 'true' : 'false'}
@@ -259,6 +261,7 @@ export function PuzzleScreen({ game }: PuzzleScreenProps) {
 
   return (
     <div class="screen screen--puzzle" data-testid="puzzle" data-game={game} data-phase="play" data-preset={preset}>
+      <GameBackdrop />
       <div class="puzzle-topbar">
         {homeButton}
         <div class="puzzle-dots" data-testid="puzzle-solved" data-count={solvedCount}>
@@ -268,7 +271,7 @@ export function PuzzleScreen({ game }: PuzzleScreenProps) {
         </div>
         <button
           type="button"
-          class="puzzle-level"
+          class="relief puzzle-level"
           aria-label="Changer de difficulté"
           data-testid="puzzle-level"
           onClick={() => {

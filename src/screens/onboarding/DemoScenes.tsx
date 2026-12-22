@@ -96,7 +96,7 @@ function themeVars(stage: 1 | 5): string {
 
 function Dots({ total, done, current }: { total: number; done: number; current: boolean }) {
   return (
-    <ol class="rd-dots" aria-hidden="true">
+    <ol class="plaque rd-dots" aria-hidden="true">
       {Array.from({ length: total }, (_, i) => (
         <li key={i} class="rd-dot" data-state={i < done ? 'done' : i === done && current ? 'current' : 'todo'} />
       ))}
@@ -111,11 +111,11 @@ function QuestionScreen(props: { question: ReadingQuestion; flags: Partial<Readi
   return (
     <>
       <header class="rd-topbar">
-        <span class="rp-avatar">
+        <span class="relief rp-avatar">
           <Emoji char={AVATAR} />
         </span>
         <Dots total={props.total} done={props.done} current={!solved} />
-        <span class="rd-replay" aria-hidden="true">
+        <span class="relief rd-replay" aria-hidden="true">
           <Icon name="speaker" size={44} />
         </span>
       </header>
@@ -139,6 +139,7 @@ export function QuestionScene() {
     step === 0 ? { disabled: true } : step === 1 ? { hintChoice: 'l' } : { solved: true };
   return (
     <div class="screen rd-session od-screen" style={themeVars(1)} data-demo-step={step}>
+      <WorldBackdrop world="forest" veil="soft" />
       <QuestionScreen question={FIRST_SOUND} flags={flags} done={step === 2 ? 3 : 2} total={5} hand={step === 1} />
     </div>
   );
@@ -162,12 +163,13 @@ export function PauseScene() {
   return (
     <div class="od-screen od-pausescene" data-demo-step={step}>
       <div class="od-game" aria-hidden="true">
+        <WorldBackdrop world="sea" veil="soft" />
         <div class="od-game__bar">
           <Emoji char="🎮" />
         </div>
         <div class="od-game__grid">
           {GAME_CARDS.map((card, i) => (
-            <span key={i} class={`od-tile${card.open ? ' od-tile--open' : ''}`}>
+            <span key={i} class={`relief od-tile${card.open ? ' od-tile--open' : ''}`}>
               {card.open ? <Emoji char={card.face} /> : null}
             </span>
           ))}
@@ -175,12 +177,13 @@ export function PauseScene() {
       </div>
       {inPause && (
         <div class="screen rd-session rp-pause" style={themeVars(5)} data-testid="demo-pause">
+          <WorldBackdrop world="forest" veil="soft" />
           {step === 1 && (
             <div class="rp-announce">
-              <span class="rp-avatar rp-avatar--big">
+              <span class="relief rp-avatar rp-avatar--big">
                 <Emoji char={AVATAR} />
               </span>
-              <span class="rp-bubble" aria-hidden="true">
+              <span class="relief rp-bubble" aria-hidden="true">
                 <StageIcon stage={5} />
               </span>
             </div>
@@ -197,7 +200,7 @@ export function PauseScene() {
                   />
                 ))}
               </div>
-              <span class="rp-avatar rp-avatar--big rp-avatar--happy">
+              <span class="relief rp-avatar rp-avatar--big rp-avatar--happy">
                 <Emoji char={AVATAR} />
               </span>
             </div>

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Télécharge les SVG Noto (style « 2D », plat) des émojis de CONTENU utilisés par l'app, pour un
 // rendu strictement identique sur tous les appareils (Android, iOS, Windows…) — voir src/socle/ui/emoji.ts.
+// ATTENTION : l'app affiche des .webp en relief, pas ces SVG ; voir docs/specs/DIRECTION-ARTISTIQUE.md (« Nouvel émoji »).
 // Usage : node scripts/fetch-emoji.mjs
 // Aucune dépendance npm : fetch natif de Node ≥ 18, écrit directement dans public/emoji/.
 import { mkdir, writeFile } from 'node:fs/promises';

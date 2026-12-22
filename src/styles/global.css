@@ -235,9 +235,7 @@ svg {
   min-height: 168px;
   padding: 18px 8px 14px;
   border-radius: 28px;
-  background: var(--surface);
-  box-shadow: 0 6px 0 #eadfca, var(--shadow);
-  transition: opacity 200ms ease, transform 120ms ease, box-shadow 120ms ease;
+  --d: 8px;
 }
 
 /* Les cartes arrivent l'une après l'autre (délai posé en style inline). Animation portée par une
@@ -255,11 +253,6 @@ svg {
     opacity: 1;
     transform: none;
   }
-}
-
-.profile-card:active {
-  transform: translateY(4px);
-  box-shadow: 0 2px 0 #eadfca, var(--shadow-sm);
 }
 
 .profile-card--exhausted {
@@ -308,8 +301,6 @@ svg {
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
 }
 
 .long-press-button.is-pressing {
@@ -360,19 +351,14 @@ svg {
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
   font-family: var(--emoji-font);
-  font-size: 30px;
+  font-size: 38px;
   display: flex;
   align-items: center;
   justify-content: center;
   animation: pop 360ms ease-out;
 }
 
-.hub-avatar:active {
-  transform: scale(0.94);
-}
 
 /* Maison de la carte (ramène au hub) : même emplacement que l'ancien avatar. */
 .map-home {
@@ -462,8 +448,6 @@ svg {
 .map-node .star-row {
   padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(255, 253, 247, 0.9);
-  box-shadow: var(--shadow-sm);
 }
 
 .map-node--locked .star-row {
@@ -482,8 +466,6 @@ svg {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -533,11 +515,13 @@ svg {
 .time-ring {
   position: absolute;
   /* Zone sûre + 20px : le centre de l'ancien cadenas, retiré du hub et de la carte (HUB.md §10.1 Q1). */
-  top: calc(env(safe-area-inset-top, 0px) + 20px);
-  right: calc(env(safe-area-inset-right, 0px) + 20px);
+  top: calc(env(safe-area-inset-top, 0px) + 16px);
+  right: calc(env(safe-area-inset-right, 0px) + 16px);
   z-index: 10;
-  width: 40px;
-  height: 40px;
+  width: 48px;
+  height: 48px;
+  padding: 4px;
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -545,7 +529,7 @@ svg {
 
 .time-ring__ring {
   position: absolute;
-  inset: 0;
+  inset: 4px;
   transform: rotate(-90deg);
 }
 
@@ -582,8 +566,8 @@ svg {
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding-bottom: 12px;
+  gap: 10px;
+  padding-bottom: 14px;
 }
 
 .play-progress {
@@ -601,8 +585,6 @@ svg {
   min-height: 44px;
   padding: 0 14px;
   border-radius: 999px;
-  background: rgba(255, 253, 247, 0.92);
-  box-shadow: var(--shadow-sm);
 }
 
 .play-topbar {
@@ -610,21 +592,37 @@ svg {
 }
 
 .play-progress__dot {
+  flex: none;
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: #e8dfcf;
+  background: #e3d5ba;
+  box-shadow: inset 0 2px 3px rgba(74, 48, 12, 0.34);
   transition: background 300ms ease, transform 300ms ease;
 }
 
 .play-progress__dot.is-done {
-  background: var(--accent);
+  background: radial-gradient(circle at 36% 28%, #ffe08a, #ffb52e 55%, #e8892a);
+  box-shadow: 0 1px 0 #b7651a;
+}
+
+/* Sept manches et plus : perles resserrées, la barre garde les cœurs entiers même en 360 px. */
+.play-progress--long {
+  gap: 4px;
+  padding: 0 10px;
+}
+
+.play-progress--long .play-progress__dot {
+  width: 9px;
+  height: 9px;
+  border-width: 3px;
 }
 
 /* Manche en cours : un peu plus grosse, cerclée, elle respire. */
 .play-progress__dot.is-current {
-  background: var(--surface);
-  border: 4px solid var(--accent);
+  background: #fffdf7;
+  border: 4px solid #ffb52e;
+  box-shadow: 0 2px 0 #b7651a;
   transform: scale(1.25);
   animation: pulse 1.6s ease-in-out infinite;
 }
@@ -635,6 +633,12 @@ svg {
   padding: 0 10px;
   font-size: 28px;
   line-height: 1;
+}
+
+.play-lives--many {
+  gap: 0;
+  padding: 0 8px;
+  font-size: 23px;
 }
 
 .play-lives__heart {
@@ -708,19 +712,12 @@ svg {
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
   flex-shrink: 0;
   font-family: var(--emoji-font);
 }
 
 .icon-button--primary {
-  background: var(--accent);
-  box-shadow: var(--shadow);
-}
-
-.icon-button:active {
-  transform: scale(0.94);
+  --c: #ffb52e;
 }
 
 .icon-button:disabled {
@@ -894,19 +891,29 @@ svg {
 .world-backdrop__veil {
   position: absolute;
   inset: 0;
-  background: rgba(255, 255, 255, 0.66);
+  background: rgba(255, 252, 244, 0.5);
 }
 
 .world-backdrop--soft .world-backdrop__veil {
-  background: rgba(255, 255, 255, 0.42);
+  background: rgba(255, 252, 244, 0.16);
 }
 
 /* ---------- Écran de fin (minuteur / quota atteint) ---------- */
 
 .screen--locked {
-  background: linear-gradient(180deg, #0b1633 0%, #1b2a55 55%, #2c3d72 100%);
+  isolation: isolate;
+  background: #1b2a55;
   overflow: hidden;
   justify-content: center;
+}
+
+/* La nuit tombe sur les nuages : même paysage, éclairé par la lune. */
+.screen--locked .world-backdrop__scene {
+  filter: brightness(0.62) saturate(0.8);
+}
+
+.screen--locked .world-backdrop__veil {
+  background: linear-gradient(180deg, rgba(14, 24, 74, 0.86) 0%, rgba(38, 48, 118, 0.7) 55%, rgba(52, 54, 128, 0.45) 100%);
 }
 
 .lock-screen__sky {
@@ -942,8 +949,8 @@ svg {
   width: 140px;
   height: 140px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.1);
-  box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.07);
+  --c: #aab4f2;
+  --d: 9px;
 }
 
 .lock-screen__avatar-emoji {
@@ -968,8 +975,9 @@ svg {
   align-items: center;
   gap: 10px;
   max-width: 340px;
+  padding: 20px 18px;
   text-align: center;
-  color: #fff8e4;
+  color: var(--ink);
 }
 
 .lock-screen__message p {
@@ -992,10 +1000,10 @@ svg {
   margin-top: 6px !important;
   padding: 10px 14px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(110, 69, 20, 0.09);
   font-size: 15px;
   line-height: 1.4;
-  color: rgba(255, 248, 228, 0.85);
+  color: #5e4a36;
 }
 
 .lock-screen__hint svg {
@@ -1043,8 +1051,6 @@ svg {
   height: 56px;
   margin: -28px 0 0 -28px;
   border-radius: 50%;
-  background: var(--surface);
-  box-shadow: var(--shadow);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1071,6 +1077,10 @@ svg {
 
 .world-banner--sea {
   background: radial-gradient(circle at 50% 45%, rgba(142, 207, 232, 0.55), rgba(20, 80, 130, 0.55));
+}
+
+.world-banner--clouds {
+  background: radial-gradient(circle at 50% 45%, rgba(255, 226, 240, 0.6), rgba(92, 84, 170, 0.6));
 }
 
 .world-banner--mountain {
@@ -1100,12 +1110,9 @@ svg {
 
 .world-banner__board {
   position: relative;
-  width: 180px;
-  height: 130px;
-  border-radius: 28px;
-  background: #c68a4e;
-  border: 8px solid #8b5a2b;
-  box-shadow: var(--shadow);
+  width: 196px;
+  height: 146px;
+  border-radius: 32px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1120,10 +1127,12 @@ svg {
 
 .world-banner__post {
   position: relative;
-  width: 20px;
-  height: 90px;
-  border-radius: 0 0 6px 6px;
-  background: #8b5a2b;
+  z-index: -1;
+  width: 24px;
+  height: 96px;
+  border-radius: 0 0 10px 10px;
+  background: linear-gradient(90deg, #d79a5c, #b57a40 55%, #8f5c2b);
+  box-shadow: 0 10px 12px rgba(52, 36, 10, 0.3);
 }
 
 .world-banner__particles {

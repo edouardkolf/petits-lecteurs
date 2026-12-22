@@ -1,5 +1,6 @@
 // Une séance de « J'apprends à lire » (LECTURE.md §2 et §9) : maison, points d'avancement, haut-parleur, et la vue
 // du jeu en cours. Tout l'enchaînement (voix, relance, enregistrement) est dans `useQuestionFlow`.
+import { GameBackdrop } from '../../screens/map/GameBackdrop';
 import { returnTo, type HistoryAnchor } from '../../socle/app/routes';
 import { IconButton } from '../../socle/ui/IconButton';
 import { Icon } from '../../socle/ui/icons/Icon';
@@ -32,6 +33,7 @@ export function ReadingSession({ plan, review, profileId, onFinish, exitTo = 'hu
       data-phase={flow.finishing ? 'end' : 'play'}
       style={`--rd-main:${colors.main};--rd-soft:${colors.soft};--rd-dark:${colors.dark}`}
     >
+      <GameBackdrop />
       <header class="rd-topbar">
         <IconButton
           size={56}
@@ -44,7 +46,7 @@ export function ReadingSession({ plan, review, profileId, onFinish, exitTo = 'hu
         >
           <Icon name={exitTo === 'map' ? 'map' : 'home'} size={36} />
         </IconButton>
-        <ol class="rd-dots" data-testid="reading-dots" aria-hidden="true">
+        <ol class="plaque rd-dots" data-testid="reading-dots" aria-hidden="true">
           {Array.from({ length: dots.total }, (_, i) => (
             <li
               key={i}
@@ -55,7 +57,7 @@ export function ReadingSession({ plan, review, profileId, onFinish, exitTo = 'hu
         </ol>
         <button
           type="button"
-          class="rd-replay"
+          class="relief rd-replay"
           onClick={flow.replay}
           aria-label="Réécouter"
           data-testid="reading-replay"

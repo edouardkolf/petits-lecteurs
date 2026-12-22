@@ -175,12 +175,12 @@ export function ReadingMap() {
       </div>
       {remainingRatio !== null && <TimeRing ratio={remainingRatio} />}
       {loaded?.unlockAll && (
-        <span class="adv-admin" data-testid="admin-badge" role="status" aria-label="Mode admin : tous les niveaux ouverts">
+        <span class="relief adv-admin" data-testid="admin-badge" role="status" aria-label="Mode admin : tous les niveaux ouverts">
           <Icon name="key" size={26} />
         </span>
       )}
       {!voiceReady && (
-        <div class="adv-unavailable" data-testid="reading-unavailable" role="status" aria-label="Le son du téléphone est coupé">
+        <div class="relief adv-unavailable" data-testid="reading-unavailable" role="status" aria-label="Le son du téléphone est coupé">
           <Icon name="speaker-off" size={56} />
         </div>
       )}

@@ -2,6 +2,7 @@
 // la lettre du niveau, ou une étoile), sans voix ; le niveau suivant s'ouvre (il se voit sur la carte, pas ici).
 // Niveau pas encore gagné : pas de fête, la voix invite à réessayer. Un seul bouton (coche) ramène à l'accueil.
 import { useEffect, useMemo, useState } from 'preact/hooks';
+import { GameBackdrop } from '../../screens/map/GameBackdrop';
 import { IconButton } from '../../socle/ui/IconButton';
 import { Icon } from '../../socle/ui/icons/Icon';
 import { playFanfare } from '../../socle/ui/sound';
@@ -86,11 +87,16 @@ export function ReadingEnd({ info, profileId, onContinue }: ReadingEndProps) {
           }}
         />
       ) : (
-        <div class="rd-end__stars" aria-hidden="true">
-          <span class="rd-end__medal">
-            <LevelIcon level={info.level} />
-          </span>
-        </div>
+        <>
+          <GameBackdrop veil="soft" />
+          <div class="rd-end__stars" aria-hidden="true">
+            <span class="rd-end__medal">
+              <span class="rd-end__face">
+                <LevelIcon level={info.level} />
+              </span>
+            </span>
+          </div>
+        </>
       )}
 
       <div class="rd-end__action">

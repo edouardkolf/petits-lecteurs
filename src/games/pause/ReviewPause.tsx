@@ -1,6 +1,7 @@
 // Pause de révision (docs/specs/PAUSES-REVISION.md) : un écran posé PAR-DESSUS le mini-jeu, qui reste monté sous lui
 // (état conservé). L'avatar annonce la pause, 2 à 3 questions de lecture, une petite fête, puis retour au jeu là où
 // il en était. Les réponses sont enregistrées à part (`context: 'pause'`), le temps est imputé à la lecture.
+import { GameBackdrop } from '../../screens/map/GameBackdrop';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { createRng } from '../../engine/rng';
 import { useProfile } from '../../socle/app/context';
@@ -141,12 +142,13 @@ export function ReviewPause({ onDone }: ReviewPauseProps) {
       data-hard={hard ? 'true' : undefined}
       style={`--rd-main:${PAUSE_COLORS.main};--rd-soft:${PAUSE_COLORS.soft};--rd-dark:${PAUSE_COLORS.dark}`}
     >
+      <GameBackdrop veil="soft" />
       {(phase === 'loading' || phase === 'announce') && (
         <div class="rp-announce" data-testid="reading-pause-announce">
-          <span class="rp-avatar rp-avatar--big">
+          <span class="relief rp-avatar rp-avatar--big">
             <Emoji char={profile.avatar} />
           </span>
-          <span class="rp-bubble" aria-hidden="true">
+          <span class="relief rp-bubble" aria-hidden="true">
             <StageIcon stage={5} />
           </span>
         </div>
@@ -165,7 +167,7 @@ export function ReviewPause({ onDone }: ReviewPauseProps) {
               ))}
             </div>
           )}
-          <span class="rp-avatar rp-avatar--big rp-avatar--happy">
+          <span class="relief rp-avatar rp-avatar--big rp-avatar--happy">
             <Emoji char={profile.avatar} />
           </span>
         </div>
@@ -196,10 +198,10 @@ function PauseQuiz({ plan, profileId, avatar, onFinish }: PauseQuizProps) {
   return (
     <>
       <header class="rd-topbar">
-        <span class="rp-avatar">
+        <span class="relief rp-avatar">
           <Emoji char={avatar} />
         </span>
-        <ol class="rd-dots" data-testid="reading-dots" aria-hidden="true">
+        <ol class="plaque rd-dots" data-testid="reading-dots" aria-hidden="true">
           {Array.from({ length: dots.total }, (_, i) => (
             <li
               key={i}
@@ -208,7 +210,7 @@ function PauseQuiz({ plan, profileId, avatar, onFinish }: PauseQuizProps) {
             />
           ))}
         </ol>
-        <button type="button" class="rd-replay" onClick={flow.replay} aria-label="Réécouter" data-testid="reading-replay">
+        <button type="button" class="relief rd-replay" onClick={flow.replay} aria-label="Réécouter" data-testid="reading-replay">
           <Icon name="speaker" size={44} />
         </button>
       </header>

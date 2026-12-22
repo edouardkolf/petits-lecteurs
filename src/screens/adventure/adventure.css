@@ -28,9 +28,8 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: #fff6d6;
-  border: 2px solid #e0b43c;
-  box-shadow: var(--shadow-sm);
+  --c: #ffe49a;
+  --d: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -46,8 +45,6 @@
   width: 96px;
   height: 96px;
   border-radius: 50%;
-  background: #fff;
-  box-shadow: var(--shadow);
   display: flex;
   align-items: center;
   justify-content: center;

@@ -135,7 +135,7 @@
   flex-direction: column;
   gap: 12px;
   padding: 14px;
-  background: linear-gradient(180deg, #dff1ff 0%, #fff3da 100%);
+  isolation: isolate;
 }
 
 .od-game__bar {
@@ -153,8 +153,7 @@
 
 .od-tile {
   border-radius: 16px;
-  background: #6db3ee;
-  border: 3px solid #3d8ed0;
+  --c: #b9a4f2;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -162,15 +161,19 @@
 }
 
 .od-tile--open {
-  background: #fff;
-  border-color: #f2b94a;
+  --c: #fffaee;
 }
 
 /* ---------- Scène 3 : la carte ---------- */
 
-.od-mapscene .world-backdrop {
+.od-stage .screen,
+.od-stage .od-screen {
+  isolation: isolate;
+}
+
+.od-stage .world-backdrop {
   position: absolute;
-  z-index: 0;
+  z-index: -1;
 }
 
 .od-map__path {

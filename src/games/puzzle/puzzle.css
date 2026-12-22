@@ -2,6 +2,7 @@
    défiler : barre 56 px, puis la vue de la mécanique prend toute la place restante. */
 
 .screen--puzzle {
+  isolation: isolate;
   justify-content: flex-start;
   gap: 12px;
   padding-left: calc(env(safe-area-inset-left, 0px) + 12px);
@@ -52,40 +53,31 @@
   flex: 1 1 0;
   min-height: 110px;
   max-height: 236px;
-  border: 4px solid transparent;
   border-radius: 30px;
   padding: 0 18px 0 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  background: #eaf7ee;
-  box-shadow: 0 6px 0 #eadfca, var(--shadow-sm);
-  color: #f2a516;
-  cursor: pointer;
+  --c: #c9efd6;
+  --d: 9px;
   animation: profile-card-in 420ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
-  transition: transform 120ms ease, box-shadow 120ms ease;
 }
 
 .puzzle-door--medium {
-  background: #fff1de;
+  --c: #ffdcae;
   animation-delay: 60ms;
 }
 
 .puzzle-door--hard {
-  background: #ece9ff;
+  --c: #d6cfff;
   animation-delay: 120ms;
-}
-
-.puzzle-door:active {
-  transform: translateY(4px);
-  box-shadow: 0 2px 0 #eadfca, var(--shadow-sm);
 }
 
 /* Dernière difficulté jouée : halo doux et avatar épinglé. */
 .puzzle-door--last {
-  border-color: var(--accent);
-  box-shadow: 0 6px 0 #eadfca, 0 0 0 5px rgba(255, 179, 71, 0.28), 0 0 24px 4px rgba(255, 179, 71, 0.45);
+  outline: 5px solid #ffb52e;
+  outline-offset: -1px;
 }
 
 .puzzle-door__preview {
@@ -112,8 +104,8 @@
   font-size: 28px;
   padding: 5px;
   border-radius: 50%;
-  background: #fff;
-  border: 3px solid var(--accent);
+  background: #fffdf7;
+  border: 3px solid #ffb52e;
   box-shadow: var(--shadow-sm);
 }
 
@@ -138,8 +130,6 @@
   align-items: center;
   gap: 6px;
   border-radius: 999px;
-  background: rgba(255, 253, 247, 0.92);
-  box-shadow: var(--shadow-sm);
 }
 
 .puzzle-dots:empty {
@@ -150,7 +140,8 @@
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: var(--accent);
+  background: radial-gradient(circle at 36% 28%, #ffe08a, #ffb52e 55%, #e8892a);
+  box-shadow: 0 1px 0 #b7651a;
   animation: pop 360ms ease-out;
 }
 
@@ -159,11 +150,8 @@
   min-width: 56px;
   min-height: 56px;
   padding: 0 10px;
-  border: none;
+  --d: 4px;
   border-radius: 28px;
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
-  color: #f2a516;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -186,9 +174,6 @@
   .puzzle-door,
   .puzzle-dot {
     animation: none;
-  }
-  .puzzle-door {
-    transition: none;
   }
 }
 
