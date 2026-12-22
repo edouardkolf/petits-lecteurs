@@ -99,9 +99,10 @@ conteneur de manche porte `data-answer` (utile aux tests e2e). Contrat à plusie
 | `dictations` | `id` (index `profileId`) | une dictée : série, graine du tirage, mots prévus, un item par mot validé (saisie, juste du premier coup, réécoutes, durées) |
 | `colorings` | `id` (index `profileId`) | une séance sur un dessin : dessin, palier, couleurs et légende figées, essais de peinture ; `resumedFrom` relie la reprise d'un dessin à la séance précédente |
 | `readings` | `id` (index `profileId`) | une séance de lecture : étape, questions prévues, item nouveau, démonstrations vues, une ligne par première tentative (jeu, cible, juste, choix faux, relance) |
+| `sketches` | `id` (index `profileId`, `[profileId, updatedAt]`) | un dessin libre : ses gestes, la hauteur de sa feuille, sa date |
 
 - **Nom de la base : `petits-lecteurs`** (`DB_NAME`, `src/socle/storage/db.ts`) — ne jamais le changer : ce sont les données des
-  utilisateurs. **Version 5** (`DB_VERSION`), export v5 (`EXPORT_VERSION`) : inchangés depuis Petits Malins, tous les
+  utilisateurs. **Version 6** (`DB_VERSION`), export v6 (`EXPORT_VERSION`) : ceux de Petits Malins, plus les dessins ; tous les
   stores sont conservés (`runs`, `overrides`, `dictations`, `tictactoes`, `hangmans`… servent à l'import d'une sauvegarde
   de Petits Malins ; leurs parties ne sont simplement jamais affichées).
 - Historique : base en **version 2** (`src/socle/storage/db.ts`) : la montée v1 → v2 crée les deux stores de jeu, vides ; rien n'est migré.
@@ -116,9 +117,9 @@ conteneur de manche porte `data-answer` (utile aux tests e2e). Contrat à plusie
 - **IndexedDB v5 / export v5** : store `readings` (« J'apprends à lire », docs/specs/LECTURE.md §7), créé par
   `if (oldVersion < 5)`. L'import accepte v1 à v5 (`readings` absent avant v5 = vide). Réglage parent :
   `gameSettings.reading = { startStage? }`.
-
-**Hors de la base** : la feuille de dessin en cours de chaque enfant est en `localStorage`
-(`src/socle/storage/sketches.ts`, docs/specs/DESSIN.md §4). Elle n'est pas exportée ; elle est effacée avec l'enfant.
+- **IndexedDB v6 / export v6** : store `sketches`, les dessins de l'enfant (docs/specs/DESSIN.md §4), créé par
+  `if (oldVersion < 6)`. Ce n'est pas un store de parties. L'import accepte v1 à v6. Petits Malins reste en v5 : ses exports
+  s'importent ici, l'inverse non.
 
 ### Le jeu `reading`
 

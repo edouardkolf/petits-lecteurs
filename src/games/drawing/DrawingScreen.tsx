@@ -1,9 +1,8 @@
-// Dessin libre (docs/specs/DESSIN.md) : une feuille, neuf couleurs, neuf tampons, une gomme, annuler, feuille neuve.
-// Sans texte, sans but et sans fin. La feuille est gardée à chaque geste et retrouvée en revenant.
+// Dessin libre (docs/specs/DESSIN.md) : une feuille, neuf couleurs, neuf tampons, une gomme, annuler, feuille neuve, et
+// la galerie de tous les dessins. Sans texte, sans but et sans fin. Chaque geste est gardé, rien n'est à enregistrer.
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { useProfile } from '../../socle/app/context';
 import { returnTo } from '../../socle/app/routes';
-import { loadSketch, saveSketch } from '../../socle/storage/sketches';
 import { Emoji } from '../../socle/ui/Emoji';
 import { emojiUrl } from '../../socle/ui/emoji';
 import { Icon } from '../../socle/ui/icons/Icon';
@@ -12,8 +11,10 @@ import { playPour, playTap } from '../../socle/ui/sound';
 import { GameBackdrop } from '../../screens/map/GameBackdrop';
 import { useReviewPause } from '../pause/useReviewPause';
 import { useSoftEnd } from '../useSoftEnd';
+import { Gallery } from './Gallery';
+import { blankSheet, currentSheet, keepSheet, type Sheet } from './gallery';
 import {
-  INKS, SHEET_W, STAMPS, STAMP_W, addOp, addPoint, isBlank, parseSketch, undo,
+  INKS, SHEET_W, STAMPS, STAMP_W, addOp, addPoint,
   type InkId, type LineOp, type SketchOp, type StampId,
 } from './model';
 import { loadStamps, paintLine, paintSheet, type StampImages } from './paint';
@@ -22,10 +23,20 @@ import './drawing.css';
 /** Au-delà, l'œil ne voit plus la différence, et le canvas pèse. */
 const MAX_DPR = 3;
 
+/** Une feuille ouverte. `floor` : gestes déjà là à l'ouverture, qu'« annuler » ne défait pas (un vieux dessin ne craint rien). */
+interface OpenSheet {
+  sheet: Sheet;
+  floor: number;
+}
+const reopen = (sheet: Sheet): OpenSheet => ({ sheet, floor: sheet.ops.length });
+
 export function DrawingScreen() {
   const { profile } = useProfile();
   const profileId = profile?.id ?? '';
-  const [ops, setOps] = useState<SketchOp[]>(() => parseSketch(loadSketch(profileId)));
+  const [open, setOpen] = useState<OpenSheet>(() => reopen(blankSheet()));
+  /** La dernière feuille est relue ; avant, un geste irait sur la mauvaise. */
+  const [ready, setReady] = useState(false);
+  const [showGallery, setShowGallery] = useState(false);
   const [ink, setInk] = useState<InkId>('blue');
   const [stamp, setStamp] = useState<StampId>('star');
   const [tray, setTray] = useState<'inks' | 'stamps'>('inks');
@@ -36,7 +47,9 @@ export function DrawingScreen() {
   const [held, setHeld] = useState<{ stamp: StampId; x: number; y: number } | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const opsRef = useRef(ops);
+  const openRef = useRef(open);
+  /** Feuilles quittées par « feuille neuve » : annuler sur une feuille vierge y revient. */
+  const leftRef = useRef<OpenSheet[]>([]);
   const imagesRef = useRef<StampImages>({});
   /** Gestes en cours, un par doigt : une main posée sur l'écran n'empêche pas un doigt de dessiner. */
   const activeRef = useRef(new Map<number, SketchOp>());
@@ -51,16 +64,45 @@ export function DrawingScreen() {
   function repaint() {
     const ctx = context();
     if (!ctx) return;
-    paintSheet(ctx, opsRef.current, imagesRef.current);
+    paintSheet(ctx, openRef.current.sheet.ops, imagesRef.current);
     for (const op of activeRef.current.values()) if (op.k === 'line') paintLine(ctx, op, 0, false);
   }
 
-  /** Change la feuille : mémoire, téléphone, écran. */
-  function update(next: SketchOp[]) {
-    opsRef.current = next;
-    setOps(next);
-    saveSketch(profileId, JSON.stringify(next));
+  /** Pose une feuille devant l'enfant, sans rien enregistrer. */
+  function show(next: OpenSheet) {
+    openRef.current = next;
+    setOpen(next);
+    repaint();
   }
+
+  /** Change les gestes de la feuille ouverte, et la garde. */
+  function update(ops: SketchOp[]) {
+    const canvas = canvasRef.current;
+    const { sheet, floor } = openRef.current;
+    const height = Math.max(sheet.height, canvas?.clientWidth ? Math.round((canvas.clientHeight / canvas.clientWidth) * SHEET_W) : 1);
+    const next = { sheet: { ...sheet, ops, height }, floor };
+    openRef.current = next;
+    setOpen(next);
+    keepSheet(profileId, next.sheet).catch((err) => console.warn('Dessin non gardé', err)); // il reste à l'écran
+  }
+
+  // La dernière feuille touchée, ou une feuille vierge.
+  useEffect(() => {
+    let alive = true;
+    currentSheet(profileId)
+      .catch((err) => {
+        console.warn('Galerie illisible', err);
+        return null;
+      })
+      .then((sheet) => {
+        if (!alive) return;
+        if (sheet) show(reopen(sheet));
+        setReady(true);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   // Taille du canvas = celle de la feuille à l'écran ; tout est redessiné si elle change.
   useLayoutEffect(() => {
@@ -104,7 +146,7 @@ export function DrawingScreen() {
   }
 
   function onPointerDown(ev: PointerEvent) {
-    if (pause.open || softEnd.endedRef.current || ev.button > 0) return;
+    if (!ready || pause.open || softEnd.endedRef.current || ev.button > 0) return;
     ev.preventDefault();
     canvasRef.current?.setPointerCapture(ev.pointerId);
     const { x, y } = toSheet(ev);
@@ -124,7 +166,7 @@ export function DrawingScreen() {
 
   function onPointerMove(ev: PointerEvent) {
     const op = activeRef.current.get(ev.pointerId);
-    if (!op || op.k === 'clear') return;
+    if (!op) return;
     const { x, y } = toSheet(ev);
     if (op.k === 'stamp') {
       op.x = x;
@@ -141,7 +183,7 @@ export function DrawingScreen() {
     const op = activeRef.current.get(pointerId);
     if (!op) return;
     activeRef.current.delete(pointerId);
-    update(addOp(opsRef.current, op));
+    update(addOp(openRef.current.sheet.ops, op));
     const ctx = context();
     if (op.k === 'line') {
       if (ctx) paintLine(ctx, op, op.pts.length / 2);
@@ -165,25 +207,47 @@ export function DrawingScreen() {
 
   function onUndo() {
     playTap();
-    update(undo(opsRef.current));
+    const { sheet } = openRef.current;
+    const left = sheet.ops.length === 0 ? leftRef.current.pop() : undefined;
+    if (left) {
+      show(left);
+      return;
+    }
+    update(sheet.ops.slice(0, -1));
     repaint();
   }
 
   function onNewSheet() {
     playTap();
     commitAll();
-    update(addOp(opsRef.current, { k: 'clear' }));
+    leftRef.current.push(openRef.current);
+    show(reopen(blankSheet()));
     setSheetKey((k) => k + 1);
-    repaint();
+  }
+
+  function onGallery() {
+    playTap();
+    commitAll();
+    setShowGallery(!showGallery);
+  }
+
+  function onPick(sheet: Sheet) {
+    setShowGallery(false);
+    if (sheet.id === openRef.current.sheet.id) return; // déjà ouverte : ses derniers gestes restent annulables
+    leftRef.current = [];
+    setErasing(false);
+    show(reopen(sheet));
   }
 
   if (!profile) return null;
 
-  const blank = isBlank(ops);
+  const { ops } = open.sheet;
+  const blank = ops.length === 0;
+  const canUndo = ops.length > open.floor || (blank && leftRef.current.length > 0);
   const showStamps = tray === 'stamps';
 
   return (
-    <div class="screen drw-screen" data-testid="drawing" data-ops={ops.length}>
+    <div class="screen drw-screen" data-testid="drawing" data-ops={ops.length} data-ready={ready}>
       <GameBackdrop />
       {pause.overlay}
       <div class="drw-bar">
@@ -191,29 +255,46 @@ export function DrawingScreen() {
           <Icon name="home" size={36} />
         </IconButton>
         <div class="drw-tools">
-          <IconButton size={56} onClick={onNewSheet} disabled={blank} aria-label="Feuille neuve" data-testid="draw-new">
-            <Icon name="sheet" size={36} />
-          </IconButton>
           <button
             type="button"
-            class="relief drw-eraser"
-            aria-label="Gomme"
-            aria-pressed={erasing}
-            data-testid="draw-eraser"
-            onClick={() => {
-              playTap();
-              setErasing(!erasing);
-            }}
+            class="relief drw-round"
+            aria-label={showGallery ? 'Retour à la feuille' : 'Mes dessins'}
+            data-testid="draw-gallery"
+            data-bump={sheetKey > 0 ? sheetKey % 2 : undefined}
+            disabled={blank && leftRef.current.length === 0 && !showGallery}
+            onClick={onGallery}
           >
-            <Icon name="eraser" size={38} />
+            <Icon name={showGallery ? 'edit' : 'gallery'} size={38} />
           </button>
-          <IconButton size={56} onClick={onUndo} disabled={ops.length === 0} aria-label="Annuler" data-testid="draw-undo">
-            <Icon name="undo" size={36} />
-          </IconButton>
+          {!showGallery && (
+            <>
+              <IconButton size={56} onClick={onNewSheet} disabled={blank} aria-label="Feuille neuve" data-testid="draw-new">
+                <Icon name="sheet" size={36} />
+              </IconButton>
+              <button
+                type="button"
+                class="relief drw-round"
+                aria-label="Gomme"
+                aria-pressed={erasing}
+                data-testid="draw-eraser"
+                onClick={() => {
+                  playTap();
+                  setErasing(!erasing);
+                }}
+              >
+                <Icon name="eraser" size={38} />
+              </button>
+              <IconButton size={56} onClick={onUndo} disabled={!canUndo} aria-label="Annuler" data-testid="draw-undo">
+                <Icon name="undo" size={36} />
+              </IconButton>
+            </>
+          )}
         </div>
       </div>
 
-      <div class="drw-sheet" data-fresh={sheetKey > 0 ? sheetKey % 2 : undefined}>
+      {showGallery && <Gallery profileId={profileId} onPick={onPick} />}
+
+      <div class="drw-sheet" hidden={showGallery} data-fresh={sheetKey > 0 ? sheetKey % 2 : undefined}>
         <canvas
           ref={canvasRef}
           class="drw-canvas"
@@ -237,7 +318,7 @@ export function DrawingScreen() {
         )}
       </div>
 
-      <div class="plateau drw-tray">
+      <div class="plateau drw-tray" hidden={showGallery}>
         {showStamps
           ? STAMPS.map((s) => (
               <button

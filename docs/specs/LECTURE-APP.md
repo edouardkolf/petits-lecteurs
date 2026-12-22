@@ -24,11 +24,11 @@ lecture`, une seule commande par usage.
 | Parcours proposé | `ms` seulement, affiché « Maternelle » au parent (constante, `src/engine/content.ts`) |
 | Aventure (tuile carte du hub) | **carte des niveaux de lecture** (§3) |
 | Mini-jeux du hub | coloriage, dessin libre, memory, ranger, labyrinthe, robot |
-| Base IndexedDB | `petits-lecteurs` (version 5, ne jamais renommer) |
+| Base IndexedDB | `petits-lecteurs` (version 6, ne jamais renommer) |
 | Publication (GitHub Pages) | `https://edouardkolf.github.io/petits-lecteurs/` (`BASE_PATH=/<repo>/`) |
 | Manifeste | nom « Petits Lecteurs », `id: petits-lecteurs`, portée propre : s'installe à côté de Petits Malins (`/educative-app/`) |
 
-- Le format d'export est celui de Petits Malins (v5) : un export de Petits Malins s'importe dans Petits Lecteurs (les
+- Le format d'export est celui de Petits Malins (v5), plus les dessins (v6) : un export de Petits Malins s'importe dans Petits Lecteurs (les
   parties hors lecture sont gardées, simplement pas affichées ; un parcours `ce1` est résolu comme `ms`).
 - La base commune (parent, stockage, ui, plomberie de l'app) est sous `src/socle/` (règle : `src/socle/README.md`).
 - Mêmes icônes et même charte que Petits Malins pour l'instant.

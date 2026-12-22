@@ -1,4 +1,4 @@
-// Dessin libre (docs/specs/DESSIN.md) : tracer, tamponner, gommer, annuler, changer de feuille, retrouver son dessin.
+// Dessin libre (docs/specs/DESSIN.md) : tracer, tamponner, gommer, annuler, changer de feuille, galerie.
 import { test, expect, type Page } from '@playwright/test';
 import { backToHub, chooseProfile } from './nav';
 import { ensureFakeVoice, finishOnboarding, skipDemo } from './reading-helpers';
@@ -27,8 +27,31 @@ async function openDrawing(page: Page): Promise<void> {
   await page.getByTestId('save-child').click();
   await finishOnboarding(page);
   await chooseProfile(page, 'Mila');
+  await enterDrawing(page);
+}
+
+/** Hub → dessin, dernière feuille relue. */
+async function enterDrawing(page: Page): Promise<void> {
   await page.getByTestId('hub-tile-drawing').click();
-  await expect(page.getByTestId('drawing')).toBeVisible();
+  await expect(page.getByTestId('drawing')).toHaveAttribute('data-ready', 'true');
+}
+
+/** Dessins gardés sur le téléphone, du plus ancien au plus récent : leur nombre de gestes. */
+function kept(page: Page): Promise<number[]> {
+  return page.evaluate(
+    () =>
+      new Promise((resolve, reject) => {
+        const open = indexedDB.open('petits-lecteurs');
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const all = open.result.transaction('sketches').objectStore('sketches').index('byDate').getAll();
+          all.onsuccess = () => {
+            open.result.close();
+            resolve(all.result.map((r: { ops: unknown[] }) => r.ops.length));
+          };
+        };
+      }),
+  );
 }
 
 /** Point de l'écran pour une position dans la feuille, de 0 à 1. */
@@ -109,17 +132,11 @@ test('tampons : posé où le doigt se lève ; une couleur choisie quitte la gomm
   expect(await pixel(page, 0.2, 0.1)).toEqual(RED);
 });
 
-test('feuille neuve annulable ; le dessin est retrouvé après la maison et après un rechargement', async ({ page }) => {
+test('le dessin est retrouvé après la maison et après un rechargement, et pendu dans le jardin', async ({ page }) => {
   await openDrawing(page);
   await stroke(page, [0.1, 0.3], [0.9, 0.3]);
   await page.getByTestId('draw-flip').click();
   await stroke(page, [0.5, 0.7]);
-  const before = await image(page);
-
-  await page.getByTestId('draw-new').click();
-  expect(await pixel(page, 0.5, 0.3)).toEqual(EMPTY);
-  await page.getByTestId('draw-undo').click();
-  const restored = await image(page);
 
   // Le vrai dessin est pendu dans le jardin : du bleu sur la feuille.
   await backToHub(page);
@@ -131,15 +148,113 @@ test('feuille neuve annulable ; le dessin est retrouvé après la maison et apr�
       return false;
     });
   await expect.poll(hung).toBe(true);
-  await page.getByTestId('hub-tile-drawing').click();
-  await expect.poll(() => image(page)).toBe(restored);
-  expect((await pixel(page, 0.5, 0.7))[3]).toBe(255);
-  expect(before.length).toBeGreaterThan(1000);
+  for (const reload of [false, true]) {
+    if (reload) {
+      await page.reload();
+      await chooseProfile(page, 'Mila');
+    }
+    await enterDrawing(page);
+    await expect.poll(() => pixel(page, 0.5, 0.3)).toEqual(BLUE);
+    await expect.poll(async () => (await pixel(page, 0.5, 0.7))[3]).toBe(255);
+    // Un dessin retrouvé ne se défait pas geste par geste.
+    await expect(page.getByTestId('draw-undo')).toBeDisabled();
+    if (!reload) await backToHub(page);
+  }
+});
 
-  await page.reload();
-  await chooseProfile(page, 'Mila');
-  await page.getByTestId('hub-tile-drawing').click();
-  await expect.poll(() => image(page)).toBe(restored);
+test('galerie : feuille neuve y range le dessin, on le rouvre et on le continue', async ({ page }) => {
+  await openDrawing(page);
+  await expect(page.getByTestId('draw-gallery')).toBeDisabled();
+  await stroke(page, [0.1, 0.3], [0.9, 0.3]);
+
+  // Annuler sur une feuille neuve ramène le dessin, et ses gestes restent annulables.
+  await page.getByTestId('draw-new').click();
+  expect(await pixel(page, 0.5, 0.3)).toEqual(EMPTY);
+  await page.getByTestId('draw-undo').click();
+  expect(await pixel(page, 0.5, 0.3)).toEqual(BLUE);
+  await expect(page.getByTestId('draw-undo')).toBeEnabled();
+
+  await page.getByTestId('draw-new').click();
+  await page.getByTestId('ink-red').click();
+  await stroke(page, [0.3, 0.1], [0.3, 0.9]);
+  await stroke(page, [0.6, 0.1], [0.6, 0.9]);
+  await expect.poll(() => kept(page)).toEqual([1, 2]);
+
+  // Le plus récent d'abord ; le crayon ramène à la feuille en cours.
+  await page.getByTestId('draw-gallery').click();
+  await expect(page.getByTestId('gallery-sheet')).toHaveCount(2);
+  await expect(page.getByTestId('drawing')).toHaveText('');
+  await page.getByTestId('draw-gallery').click();
+  expect(await pixel(page, 0.3, 0.5)).toEqual(RED);
+
+  // Rouvrir le premier : on le continue, sans pouvoir le défaire.
+  await page.getByTestId('draw-gallery').click();
+  await page.getByTestId('gallery-sheet').nth(1).click();
+  await expect(page.getByTestId('drawing-gallery')).toHaveCount(0);
+  expect(await pixel(page, 0.5, 0.3)).toEqual(BLUE);
+  expect(await pixel(page, 0.3, 0.6)).toEqual(EMPTY);
+  await expect(page.getByTestId('draw-undo')).toBeDisabled();
+  await stroke(page, [0.8, 0.5], [0.8, 0.9]);
+  await expect.poll(() => kept(page)).toEqual([2, 2]);
+  await page.getByTestId('draw-undo').click();
+  await expect(page.getByTestId('draw-undo')).toBeDisabled();
+  await expect.poll(() => kept(page)).toEqual([2, 1]);
+});
+
+test('galerie de vingt dessins : des pages, tout tient à l’écran ; la feuille d’avant la galerie y entre', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await openDrawing(page);
+  // Une feuille gardée par la version d'avant, puis dix-neuf dessins : tout passe par le même chemin.
+  await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve) => {
+      const open = indexedDB.open('petits-lecteurs');
+      open.onsuccess = () => resolve(open.result);
+    });
+    const [profile] = await new Promise<{ id: string }[]>((resolve) => {
+      const all = db.transaction('profiles').objectStore('profiles').getAll();
+      all.onsuccess = () => resolve(all.result);
+    });
+    db.close();
+    const inks = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'brown', 'black'];
+    const stamps = ['star', 'heart', 'flower', 'butterfly', 'unicorn', 'cat', 'sun', 'house', 'tree'];
+    const ops = Array.from({ length: 20 }, (_, i) => [
+      ...(i ? [{ k: 'clear' }] : []),
+      { k: 'line', ink: inks[i % 9], pts: [100, 900, 300, 700 + 20 * i, 600, 950, 900, 800] },
+      { k: 'stamp', stamp: stamps[(i * 2) % 9], x: 250 + 25 * i, y: 350 },
+    ]).flat();
+    localStorage.setItem(`petits-lecteurs:sketch:${profile?.id}`, JSON.stringify(ops));
+  });
+  await backToHub(page);
+  await enterDrawing(page);
+  await page.getByTestId('draw-gallery').click();
+  const gallery = page.getByTestId('drawing-gallery');
+  await expect(gallery).toHaveAttribute('data-count', '20');
+  const sizes = [{ width: 360, height: 640 }, { width: 412, height: 915 }];
+  for (const size of sizes) {
+    await page.setViewportSize(size);
+    await expect(page.getByTestId('gallery-prev')).toBeDisabled();
+    await expect(async () => {
+      const boxes = await gallery.locator('button').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
+      expect(boxes.length).toBeGreaterThanOrEqual(8);
+      for (const box of boxes) {
+        expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(64);
+        expect(box.left).toBeGreaterThanOrEqual(0);
+        expect(box.right).toBeLessThanOrEqual(size.width);
+        expect(box.bottom).toBeLessThanOrEqual(size.height);
+      }
+    }).toPass({ timeout: 5000 });
+    await page.waitForTimeout(500);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/galerie-${size.width}.png` });
+  }
+  let seen = await page.getByTestId('gallery-sheet').count();
+  while (await page.getByTestId('gallery-next').isEnabled()) {
+    const before = await gallery.getAttribute('data-page');
+    await page.getByTestId('gallery-next').click();
+    await expect(gallery).not.toHaveAttribute('data-page', before ?? '');
+    await page.waitForTimeout(300);
+    seen += await page.getByTestId('gallery-sheet').count();
+  }
+  expect(seen).toBe(20);
 });
 
 test('au doigt : une paume posée n’empêche pas de tracer, et l’écran ne défile pas', async ({ page }) => {
@@ -176,7 +291,7 @@ for (const size of [{ width: 360, height: 640 }, { width: 412, height: 915 }]) {
       await page.getByTestId('to-hub').click();
       await page.waitForTimeout(900);
       await page.screenshot({ path: `${process.env.SHOTS}/hub-${size.width}.png` });
-      await page.getByTestId('hub-tile-drawing').click();
+      await enterDrawing(page);
       await stroke(page, [0.05, 0.8], [0.3, 0.72], [0.6, 0.8], [0.95, 0.74]);
       await page.getByTestId('ink-red').click();
       await stroke(page, [0.3, 0.35], [0.4, 0.2], [0.55, 0.3], [0.5, 0.5], [0.3, 0.35]);
@@ -221,6 +336,5 @@ test('fin du temps de jeu : le geste en cours se termine, puis écran de fin ; l
   await page.mouse.move(start.x + 100, start.y, { steps: 5 });
   await page.mouse.up();
   await expect(page.getByTestId('lock-parent')).toBeVisible();
-  const saved = await page.evaluate(() => Object.entries(localStorage).find(([key]) => key.includes(':sketch:'))?.[1]);
-  expect(JSON.parse(saved ?? '[]')).toHaveLength(1);
+  expect(await kept(page)).toEqual([1]);
 });

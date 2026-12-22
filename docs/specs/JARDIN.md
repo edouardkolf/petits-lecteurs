@@ -9,7 +9,7 @@ Remplace les tuiles de [HUB.md](HUB.md) §2.1 ; le reste de HUB.md tient. Même 
 - **Potager** : une fleur par niveau de lecture gagné (les 40 premiers). Niveau en cours : une pousse, puis un bouton dès qu'il a été
   essayé. Une plante qui a grandi depuis la dernière visite pousse à l'arrivée, avec un tintement.
 - **Chevalet** : le dernier coloriage terminé.
-- **Fil à linge** : la feuille de dessin libre en cours, cadrée sur ce qui est dessiné ; un exemple si elle est vierge.
+- **Fil à linge** : le dernier dessin libre, cadré sur ce qui est dessiné ; un exemple s'il n'y en a aucun.
 - Règles : aucun texte ; chaque objet fait au moins 72 px et tient à l'écran en 360 × 640 ; un seul objet bouge à la fois, rien en
   mouvement réduit ; le hub n'écrit rien en base (ce que l'enfant a vu est en `localStorage`, `jardin-vu:<profil>`).
 - **Images** : fabriquées dans educative-app (`art/carte/jardin.py`, voir son JARDIN.md §4), puis copiées dans

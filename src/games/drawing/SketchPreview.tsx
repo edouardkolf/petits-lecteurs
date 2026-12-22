@@ -1,7 +1,8 @@
-// La feuille de l'enfant en miniature, pendue au fil du jardin (docs/specs/DESSIN.md §2). Cadrée sur ce qui est dessiné :
-// un petit bonhomme dans un coin se voit aussi bien qu'une feuille pleine. Feuille vierge : un dessin d'exemple.
+// Un dessin de l'enfant en miniature (docs/specs/DESSIN.md §2). Au fil du jardin, trop petit pour une feuille entière, il
+// est cadré sur ce qui est dessiné ; dans la galerie, `sheetHeight` montre la feuille telle qu'elle est. Feuille vierge :
+// un dessin d'exemple.
 import { useEffect, useRef } from 'preact/hooks';
-import { sketchBounds, type SketchOp } from './model';
+import { SHEET_W, sketchBounds, type SketchOp } from './model';
 import { loadStamps, paintSheet } from './paint';
 
 /** En dessous, un simple point remplirait la feuille. */
@@ -13,7 +14,15 @@ const SAMPLE: readonly SketchOp[] = [
   { k: 'line', ink: 'purple', pts: [120, 560, 200, 440, 300, 400, 390, 460, 450, 560, 540, 600, 640, 540, 700, 430, 760, 360] },
 ];
 
-export function SketchPreview({ ops, width, height }: { ops: readonly SketchOp[]; width: number; height: number }) {
+export interface SketchPreviewProps {
+  ops: readonly SketchOp[];
+  width: number;
+  height: number;
+  /** Hauteur de la feuille, en unités : la montre entière. Absent : cadre sur le dessin. */
+  sheetHeight?: number;
+}
+
+export function SketchPreview({ ops, width, height, sheetHeight }: SketchPreviewProps) {
   const ref = useRef<HTMLCanvasElement | null>(null);
   useEffect(() => {
     let alive = true;
@@ -26,6 +35,12 @@ export function SketchPreview({ ops, width, height }: { ops: readonly SketchOp[]
       const density = 2 * Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(width * density);
       canvas.height = Math.round(height * density);
+      if (sheetHeight !== undefined) {
+        const scale = Math.min(canvas.width / SHEET_W, canvas.height / sheetHeight);
+        ctx.setTransform(scale, 0, 0, scale, 0, 0);
+        paintSheet(ctx, ops, images);
+        return;
+      }
       const scale = Math.min(canvas.width / Math.max(MIN_FRAME, w + 2 * MARGIN), canvas.height / Math.max(MIN_FRAME, h + 2 * MARGIN));
       ctx.setTransform(scale, 0, 0, scale, canvas.width / 2 - (x + w / 2) * scale, canvas.height / 2 - (y + h / 2) * scale);
       paintSheet(ctx, drawn ? ops : SAMPLE, images);
@@ -33,6 +48,6 @@ export function SketchPreview({ ops, width, height }: { ops: readonly SketchOp[]
     return () => {
       alive = false;
     };
-  }, [ops, width, height]);
+  }, [ops, width, height, sheetHeight]);
   return <canvas ref={ref} style={{ width: '100%', height: '100%', display: 'block' }} data-testid="sketch-preview" />;
 }

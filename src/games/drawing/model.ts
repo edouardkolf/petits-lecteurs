@@ -11,8 +11,8 @@ export const ERASER_W = 110;
 export const STAMP_W = 250;
 /** Distance minimale entre deux points gardés : le trait reste lisse, la feuille reste légère. */
 const MIN_STEP = 8;
-/** Une fois ce nombre de gestes faits sur une feuille neuve, l'ancienne feuille n'est plus récupérable. */
-export const KEEP_BEFORE_CLEAR = 20;
+/** Hauteur supposée d'une feuille d'avant la galerie, qui ne la notait pas. */
+const DEFAULT_H = 1400;
 
 export type InkId = Color | 'pink' | 'brown' | 'black';
 export const INKS: readonly { id: InkId; hex: string; label: string }[] = [
@@ -52,31 +52,11 @@ export interface StampOp {
   x: number;
   y: number;
 }
-/** Feuille neuve : un geste comme un autre, donc annulable. */
-export interface ClearOp {
-  k: 'clear';
-}
-export type SketchOp = LineOp | StampOp | ClearOp;
+export type SketchOp = LineOp | StampOp;
 
-export function isBlank(ops: readonly SketchOp[]): boolean {
-  const last = ops[ops.length - 1];
-  return last === undefined || last.k === 'clear';
-}
-
-/**
- * Ajoute un geste. Sans effet s'il ne se verrait pas (gommer ou changer une feuille vierge) : sinon « annuler »
- * semblerait ne rien faire. Oublie l'ancienne feuille quand la nouvelle est bien avancée.
- */
+/** Ajoute un geste, sauf un coup de gomme sur une feuille vierge : « annuler » semblerait ne rien faire. */
 export function addOp(ops: readonly SketchOp[], op: SketchOp): SketchOp[] {
-  const invisible = op.k === 'clear' || (op.k === 'line' && op.ink === null);
-  if (invisible && isBlank(ops)) return [...ops];
-  const next = [...ops, op];
-  const clearAt = next.findLastIndex((o) => o.k === 'clear');
-  return clearAt >= 0 && next.length - 1 - clearAt >= KEEP_BEFORE_CLEAR ? next.slice(clearAt + 1) : next;
-}
-
-export function undo(ops: readonly SketchOp[]): SketchOp[] {
-  return ops.slice(0, -1);
+  return op.k === 'line' && op.ink === null && ops.length === 0 ? [] : [...ops, op];
 }
 
 /** Ajoute un point au trait s'il est assez loin du précédent ; `true` s'il est gardé. */
@@ -85,11 +65,6 @@ export function addPoint(pts: number[], x: number, y: number): boolean {
   if (n >= 2 && Math.hypot(x - (pts[n - 2] as number), y - (pts[n - 1] as number)) < MIN_STEP) return false;
   pts.push(Math.round(x), Math.round(y));
   return true;
-}
-
-/** Ce qui se voit : rien de ce qui précède la dernière feuille neuve. */
-export function visibleOps(ops: readonly SketchOp[]): SketchOp[] {
-  return ops.slice(ops.findLastIndex((o) => o.k === 'clear') + 1);
 }
 
 /** Le cadre [x, y, largeur, hauteur] du dessin, traits et tampons compris ; null sur une feuille vierge. La gomme ne compte pas. */
@@ -101,7 +76,7 @@ export function sketchBounds(ops: readonly SketchOp[]): [number, number, number,
     x1 = Math.max(x1, x + r);
     y1 = Math.max(y1, y + r);
   };
-  for (const op of visibleOps(ops)) {
+  for (const op of ops) {
     if (op.k === 'stamp') grow(op.x, op.y, STAMP_W / 2);
     else if (op.k === 'line' && op.ink !== null) {
       for (let i = 0; i < op.pts.length; i += 2) grow(op.pts[i] as number, op.pts[i + 1] as number, LINE_W / 2);
@@ -113,19 +88,39 @@ export function sketchBounds(ops: readonly SketchOp[]): [number, number, number,
 function isOp(value: unknown): value is SketchOp {
   if (typeof value !== 'object' || value === null) return false;
   const v = value as Record<string, unknown>;
-  if (v.k === 'clear') return true;
   if (v.k === 'stamp') return STAMPS.some((s) => s.id === v.stamp) && Number.isFinite(v.x) && Number.isFinite(v.y);
   if (v.k !== 'line' || !(v.ink === null || INKS.some((i) => i.id === v.ink))) return false;
   return Array.isArray(v.pts) && v.pts.length >= 2 && v.pts.length % 2 === 0 && v.pts.every((n) => Number.isFinite(n));
 }
 
-/** Relit une feuille gardée sur le téléphone. Abîmée ou absente : feuille vierge. Un geste inconnu est sauté. */
-export function parseSketch(raw: string | null): SketchOp[] {
+/** Relit les gestes d'une feuille gardée. Un geste inconnu ou abîmé est sauté. */
+export function cleanOps(value: unknown): SketchOp[] {
+  return Array.isArray(value) ? value.filter(isOp) : [];
+}
+
+/**
+ * Avant la galerie, un enfant n'avait qu'une feuille, où « feuille neuve » était un geste `clear` : chaque morceau entre
+ * deux `clear` redevient une feuille, de la plus ancienne à la plus récente.
+ */
+export function splitLegacy(raw: string | null): { ops: SketchOp[]; height: number }[] {
   if (raw === null) return [];
+  let data: unknown;
   try {
-    const data: unknown = JSON.parse(raw);
-    return Array.isArray(data) ? data.filter(isOp) : [];
+    data = JSON.parse(raw);
   } catch {
     return [];
   }
+  if (!Array.isArray(data)) return [];
+  const sheets: unknown[][] = [[]];
+  for (const op of data) {
+    if ((op as { k?: unknown } | null)?.k === 'clear') sheets.push([]);
+    else sheets[sheets.length - 1]?.push(op);
+  }
+  return sheets
+    .map(cleanOps)
+    .filter((ops) => ops.length > 0)
+    .map((ops) => {
+      const [, y, , h] = sketchBounds(ops) ?? [0, 0, 0, 0];
+      return { ops, height: Math.max(DEFAULT_H, Math.ceil(y + h)) };
+    });
 }

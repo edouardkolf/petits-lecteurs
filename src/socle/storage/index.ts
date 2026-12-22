@@ -46,8 +46,8 @@ export * from './hangmans';
 export * from './puzzles';
 export * from './readings';
 
-// ---------- Dessin libre : la feuille en cours ----------
-export { loadSketch, saveSketch, deleteSketch, deleteSandboxSketches } from './sketches';
+// ---------- Dessin libre : la galerie ----------
+export * from './sketches';
 
 // ---------- Export / import ----------
 export { exportAll, importAll } from './export-import';
