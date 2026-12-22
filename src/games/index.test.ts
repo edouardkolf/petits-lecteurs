@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { GAMES, defaultGameIds, getGame, hubGameIds, isAdventureGame, resolveAvailability, visibleGameIds } from './index';
 import type { GameDefinition } from './index';
 
-const ALL_IDS = ['reading', 'coloring', 'memory', 'order', 'maze', 'robot'];
+const ALL_IDS = ['reading', 'coloring', 'drawing', 'memory', 'order', 'maze', 'robot'];
 
 describe('GAMES', () => {
   it('la lecture d’abord, puis les mini-jeux de maternelle ; aucun jeu de CE1', () => {
@@ -39,7 +39,7 @@ describe('visibleGameIds', () => {
 
 describe('hub et aventure', () => {
   it('la lecture est toujours visible mais n’est jamais une tuile du hub', () => {
-    expect(hubGameIds({ trackId: 'ms', games: undefined })).toEqual(['coloring', 'memory', 'order', 'maze', 'robot']);
+    expect(hubGameIds({ trackId: 'ms', games: undefined })).toEqual(['coloring', 'drawing', 'memory', 'order', 'maze', 'robot']);
     expect(hubGameIds({ trackId: 'ms', games: [] })).toEqual([]);
     expect(isAdventureGame('reading')).toBe(true);
     expect(isAdventureGame('coloring')).toBe(false);

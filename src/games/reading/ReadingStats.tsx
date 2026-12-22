@@ -248,7 +248,7 @@ export function ReadingStats({ profile, records, usageDays }: GameStatsProps<Rea
           </li>
           <li>
             <strong>Temps de jeu</strong> : le temps actif compté par le minuteur. « Lecture » = la carte d'aventure et
-            les séances ; « Mini-jeux » = coloriage, memory, ranger, labyrinthe et robot. L'accueil n'est pas compté.
+            les séances ; « Mini-jeux » = coloriage, dessin, memory, ranger, labyrinthe et robot. L'accueil n'est pas compté.
           </li>
         </ul>
       </section>

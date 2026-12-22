@@ -57,19 +57,19 @@ async function longPressClock(page: Page, locator: ReturnType<Page['getByTestId'
 
 // ==================== 1. Hub : la carte de l'aventure et les mini-jeux ====================
 
-test('hub : carte, coloriage, memory, ranger, labyrinthe et robot sont des objets du jardin, sans texte visible, sans cadenas', async ({ page }) => {
+test('hub : carte, coloriage, dessin, memory, ranger, labyrinthe et robot sont des objets du jardin, sans texte visible, sans cadenas', async ({ page }) => {
   await onboardWithChild(page, 'Alice');
   await chooseProfile(page, 'Alice');
 
   const hub = page.getByTestId('hub');
   await expect(hub).toBeVisible();
   await expect(hub.getByTestId('hub-tile-map')).toBeVisible();
-  for (const id of ['coloring', 'memory', 'order', 'maze', 'robot']) await expect(hub.getByTestId(`hub-tile-${id}`)).toBeVisible();
+  for (const id of ['coloring', 'drawing', 'memory', 'order', 'maze', 'robot']) await expect(hub.getByTestId(`hub-tile-${id}`)).toBeVisible();
   // La lecture est l'aventure (la cabane), jamais un objet de jeu libre ; aucun jeu de Petits Malins.
   for (const id of ['reading', 'dictation', 'tictactoe', 'hangman', 'guess-number', 'code-breaker']) {
     await expect(hub.getByTestId(`hub-tile-${id}`)).toHaveCount(0);
   }
-  await expect(hub.locator('.garden-place')).toHaveCount(7); // la cabane, le panneau de la carte et cinq mini-jeux
+  await expect(hub.locator('.garden-place')).toHaveCount(8); // la cabane, le panneau de la carte et six mini-jeux
   await expect(hub.getByTestId('hub-tile-map')).toHaveAttribute('data-place', 'enseigne');
   await expect(page.getByTestId('parent-access')).toHaveCount(0);
   await expect(hub).toHaveText(''); // aucun texte visible (règle 2, HUB.md §3)

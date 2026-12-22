@@ -1,13 +1,16 @@
-// Ce que le jardin garde de l'enfant : niveaux de lecture gagnés (potager), dernier coloriage (chevalet).
+// Ce que le jardin garde de l'enfant : niveaux de lecture gagnés (potager), dernier coloriage (chevalet), feuille de
+// dessin en cours (fil à linge).
 // Tout se déduit de l'historique des parties : le hub n'écrit jamais en base (HUB.md §3, règle 4).
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { GameId } from '../../games';
 import { findDrawing } from '../../games/coloring/catalog';
 import { DrawingView } from '../../games/coloring/DrawingView';
+import { parseSketch } from '../../games/drawing/model';
+import { SketchPreview } from '../../games/drawing/SketchPreview';
 import { LEVELS, levelProgress } from '../../games/reading/levels';
 import type { ColoringRecord } from '../../socle/storage/colorings';
-import { listColorings, listReadings } from '../../socle/storage';
+import { listColorings, listReadings, loadSketch } from '../../socle/storage';
 import type { Profile } from '../../socle/storage/types';
 import { playStar } from '../../socle/ui/sound';
 import { grownSince, plantsFromLevels, type Plant } from './garden-layout';
@@ -38,6 +41,7 @@ export interface GardenMemory {
   plants: Plant[];
   fresh: ReadonlySet<number>;
   painting?: (sizePx: number) => ComponentChildren;
+  sketch?: (widthPx: number, heightPx: number) => ComponentChildren;
 }
 
 const EMPTY: GardenMemory = { plants: [], fresh: new Set() };
@@ -46,8 +50,13 @@ export function useGarden(profile: Profile | null, games: readonly GameId[]): Ga
   const [memory, setMemory] = useState<GardenMemory>(EMPTY);
   const key = games.join(',');
   useEffect(() => {
-    setMemory(EMPTY);
-    if (!profile) return undefined;
+    if (!profile) {
+      setMemory(EMPTY);
+      return undefined;
+    }
+    const ops = parseSketch(loadSketch(profile.id));
+    const sketch: GardenMemory['sketch'] = (w, h) => <SketchPreview ops={ops} width={w} height={h} />;
+    setMemory({ ...EMPTY, sketch });
     let cancelled = false;
     let chime: ReturnType<typeof setTimeout> | undefined;
     (async () => {
@@ -60,7 +69,7 @@ export function useGarden(profile: Profile | null, games: readonly GameId[]): Ga
         : undefined;
       if (cancelled) return;
       const fresh = grownSinceLastVisit(profile.id, plants);
-      setMemory({ plants, fresh, painting: last && ((size) => <Painting record={last} size={size} />) });
+      setMemory({ plants, fresh, sketch, painting: last && ((size) => <Painting record={last} size={size} />) });
       if (fresh.size > 0) chime = setTimeout(playStar, 700);
     })().catch((err) => console.warn('Jardin : historique illisible', err)); // le jardin reste jouable sans ses fleurs
     return () => {

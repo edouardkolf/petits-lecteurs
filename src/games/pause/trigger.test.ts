@@ -11,7 +11,7 @@ import {
 
 describe('activités qui comptent', () => {
   it('les cinq mini-jeux comptent, jamais l\'aventure, la carte ni l\'accueil', () => {
-    for (const a of ['coloring', 'memory', 'order', 'maze', 'robot'] as const) expect(isPauseActivity(a)).toBe(true);
+    for (const a of ['coloring', 'drawing', 'memory', 'order', 'maze', 'robot'] as const) expect(isPauseActivity(a)).toBe(true);
     for (const a of ['reading', 'map', 'hub', null] as const) expect(isPauseActivity(a)).toBe(false);
   });
 });

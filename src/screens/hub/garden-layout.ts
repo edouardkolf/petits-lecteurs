@@ -9,14 +9,15 @@ export const SCENE_H = scene.hauteur;
 export const SAFE_TOP = 92;
 export const SAFE_BOTTOM = 824;
 
-export type PlaceId = 'enseigne' | 'est' | 'ouest' | 'centre' | 'sudouest' | 'sudest';
-export const PLACES: readonly PlaceId[] = ['enseigne', 'est', 'ouest', 'centre', 'sudouest', 'sudest'];
+export type PlaceId = 'enseigne' | 'est' | 'ouest' | 'est2' | 'centre' | 'sudouest' | 'sudest';
+export const PLACES: readonly PlaceId[] = ['enseigne', 'est', 'ouest', 'centre', 'est2', 'sudouest', 'sudest'];
 
 /** Place attitrée de chaque jeu : un jeu ne change pas d'endroit, c'est ce qui permet de le retrouver. */
 const HOME: Record<GameId, PlaceId> = {
   reading: 'enseigne',
   maze: 'est',
   coloring: 'ouest',
+  drawing: 'est2',
   robot: 'centre',
   memory: 'sudouest',
   order: 'sudest',

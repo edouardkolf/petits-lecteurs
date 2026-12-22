@@ -32,7 +32,7 @@ async function openAdventure(page: Page): Promise<void> {
   await expect(page.getByTestId('adventure-map')).toBeVisible();
 }
 
-const MINI_GAMES = ['coloring', 'memory', 'order', 'maze', 'robot'];
+const MINI_GAMES = ['coloring', 'drawing', 'memory', 'order', 'maze', 'robot'];
 
 test('app et hub : la carte d’aventure et les mini-jeux de maternelle, rien d’autre', async ({ page }) => {
   await installFakeVoice(page, 'fr');
@@ -149,7 +149,7 @@ test('statistiques parent : uniquement la lecture (niveaux gagnés, pistes, temp
 
   // Rien d'autre que la lecture : ni résumé global, ni mini-jeu, ni carte de compétences.
   await expect(page.getByTestId('reading-help')).toBeVisible();
-  for (const id of ['coloring', 'memory', 'order', 'maze', 'robot']) {
+  for (const id of ['coloring', 'drawing', 'memory', 'order', 'maze', 'robot']) {
     await expect(page.getByTestId(`game-stats-${id}`)).toHaveCount(0);
   }
   await expect(page.locator('[data-testid^="level-stats-"]')).toHaveCount(0);

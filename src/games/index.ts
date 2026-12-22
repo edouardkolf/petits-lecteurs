@@ -20,8 +20,8 @@ export interface GameDefinition {
   tileLabel: string;
   /** Track.id où le jeu est visible si `Profile.games` est absent. */
   defaultTracks: readonly string[];
-  /** Store IndexedDB de ses parties. */
-  store: GameStoreName;
+  /** Store IndexedDB de ses parties ; absent si le jeu n'en enregistre pas (le dessin libre). */
+  store?: GameStoreName;
   /** Absent = toujours disponible. Ne rejette jamais (voir `resolveAvailability`). */
   checkAvailability?: () => Promise<Availability>;
 }
@@ -66,6 +66,13 @@ export const GAMES: readonly GameDefinition[] = [
     tileLabel: 'Coloriage',
     defaultTracks: ['ms'],
     store: 'colorings',
+  },
+  {
+    id: 'drawing',
+    route: { name: 'drawing' },
+    parentLabel: 'Dessin libre',
+    tileLabel: 'Dessin',
+    defaultTracks: ['ms'],
   },
   {
     id: 'memory',

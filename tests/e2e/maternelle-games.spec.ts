@@ -142,9 +142,9 @@ test.describe('jeu libre memory', () => {
   test('★ : 3 paires (aperçu), toutes retrouvées, une manche résolue, nouvelle manche', async ({ page }) => {
     await onboardMs(page, 'Mila');
     await chooseProfile(page, 'Mila');
-    // Hub : 6 tuiles par défaut (la carte de l'aventure + coloriage, memory, ranger, labyrinthe, robot).
-    await expect(page.getByTestId('hub').locator('[data-testid^="hub-tile-"]')).toHaveCount(6);
-    for (const tile of ['map', 'coloring', 'memory', 'order', 'maze', 'robot']) {
+    // Hub : 7 tuiles par défaut (la carte de l'aventure + coloriage, dessin, memory, ranger, labyrinthe, robot).
+    await expect(page.getByTestId('hub').locator('[data-testid^="hub-tile-"]')).toHaveCount(7);
+    for (const tile of ['map', 'coloring', 'drawing', 'memory', 'order', 'maze', 'robot']) {
       await expect(page.getByTestId(`hub-tile-${tile}`)).toBeVisible();
     }
     await openFreeMemory(page);

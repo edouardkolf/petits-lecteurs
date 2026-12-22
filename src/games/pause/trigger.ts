@@ -6,7 +6,7 @@ import type { ActivityId } from '../../socle/app/session';
 import type { PauseSettingsValue } from '../../socle/storage/readings';
 
 /** Mini-jeux où le temps compte pour la pause (jamais l'aventure ni l'accueil). */
-export const PAUSE_ACTIVITIES: readonly ActivityId[] = ['coloring', 'memory', 'order', 'maze', 'robot'];
+export const PAUSE_ACTIVITIES: readonly ActivityId[] = ['coloring', 'drawing', 'memory', 'order', 'maze', 'robot'];
 
 /** Intervalles proposés au parent (minutes) et défaut. */
 export const PAUSE_INTERVALS_MIN = [3, 5, 10] as const;

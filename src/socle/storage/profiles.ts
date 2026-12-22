@@ -1,6 +1,7 @@
 // Profils enfants : CRUD + suppression en cascade.
 import { getDB } from './db';
 import { GAME_STORES } from './game-records';
+import { deleteSketch } from './sketches';
 import type { Profile } from './types';
 
 export async function listProfiles(): Promise<Profile[]> {
@@ -31,7 +32,7 @@ export async function saveProfile(
 /**
  * Supprime le profil ET toutes ses données (parties, réglages de niveaux, temps de jeu),
  * et remet `settings.session` / `settings.lock` à null s'ils concernaient ce profil.
- * Tout se fait dans une seule transaction.
+ * Tout se fait dans une seule transaction, sauf sa feuille de dessin (hors de la base).
  */
 export async function deleteProfile(id: string): Promise<void> {
   const db = await getDB();
@@ -81,4 +82,5 @@ export async function deleteProfile(id: string): Promise<void> {
   }
 
   await tx.done;
+  deleteSketch(id);
 }

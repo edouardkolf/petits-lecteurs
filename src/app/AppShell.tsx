@@ -14,6 +14,7 @@ import { LockScreen } from '../screens/LockScreen';
 import { ParentSpace } from '../socle/parent/ParentSpace';
 import { Hub } from '../screens/Hub';
 import { ColoringScreen } from '../games/coloring/ColoringScreen';
+import { DrawingScreen } from '../games/drawing/DrawingScreen';
 import { ReadingScreen } from '../games/reading/ReadingScreen';
 import { PuzzleScreen } from '../games/puzzle/PuzzleScreen';
 
@@ -125,6 +126,8 @@ function renderRoute(route: Route, profile: Profile | null) {
       return profile ? <ReadingMap /> : null;
     case 'coloring':
       return profile ? <ColoringScreen /> : null;
+    case 'drawing':
+      return profile ? <DrawingScreen key={profile.id} /> : null;
     case 'reading':
       return profile ? <ReadingScreen levelId={route.levelId} key={route.levelId} /> : null;
     case 'robot':

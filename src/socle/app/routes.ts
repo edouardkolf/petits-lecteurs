@@ -5,6 +5,7 @@ export type Route =
   | { name: 'hub' }
   | { name: 'map' }
   | { name: 'coloring' }
+  | { name: 'drawing' }
   /** Séance d'un niveau de lecture, lancée depuis la carte d'aventure (`#/reading` sans niveau mène à la carte). */
   | { name: 'reading'; levelId: string }
   | { name: 'robot' }
@@ -16,7 +17,7 @@ export type Route =
   | { name: 'parent'; path: string[] };
 
 /** Jeux hors parcours : une route du même nom par jeu (registre : src/games/index.ts). */
-export const GAME_ROUTES = ['coloring', 'reading', 'robot', 'memory', 'order', 'maze'] as const;
+export const GAME_ROUTES = ['coloring', 'drawing', 'reading', 'robot', 'memory', 'order', 'maze'] as const;
 export type GameRouteName = (typeof GAME_ROUTES)[number];
 
 export function isGameRoute(name: string): name is GameRouteName {
@@ -43,6 +44,8 @@ export function parseHash(hash: string): Route {
       return { name: 'map' };
     case 'coloring':
       return { name: 'coloring' };
+    case 'drawing':
+      return { name: 'drawing' };
     case 'reading':
       return rest[0] ? { name: 'reading', levelId: rest[0] } : { name: 'map' };
     case 'robot':
@@ -72,6 +75,8 @@ export function toHash(route: Route): string {
       return '#/map';
     case 'coloring':
       return '#/coloring';
+    case 'drawing':
+      return '#/drawing';
     case 'reading':
       return `#/reading/${encodeURIComponent(route.levelId)}`;
     case 'robot':

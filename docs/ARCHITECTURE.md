@@ -41,6 +41,7 @@ src/
   games/                     ← registre des jeux (index.ts), fin douce partagée (useSoftEnd), horloge active
     reading/                 ← « J'apprends à lire » : parcours de 104 niveaux (levels.ts), 8 jeux, logique pure, séance, stats
     coloring/                ← coloriage magique : catalogue de dessins, récipient, paliers, écran
+    drawing/                 ← dessin libre : gestes d'une feuille (model.ts), peinture sur canvas (paint.ts), écran
     puzzle/                  ← écran générique des mini-jeux à manches illimitées (memory, ranger, labyrinthe, robot)
   screens/                   ← écrans enfant : profils, hub, écran de fin ; adventure/ReadingMap (la carte d'aventure) ;
                                map/ (décor et mondes : forêt, mer, montagne, nuages) ; hub/
@@ -56,7 +57,7 @@ Premier lancement → Espace parent : création du code → ajout des enfants
 Écran profils (avatars) ──tap──▶ Hub (sans texte) ──▶ Carte d'aventure ──tap niveau──▶ Séance de lecture (5 ou 8 questions)
        ▲  appui long 2 s                  │   ▲                        │ maison = retour à la carte (séance abandonnée)
        │  sur le cadenas                  │   └── maison ◀─────────────┘ (carte → hub)
-       └── Espace parent (code) ◀         └──▶ Mini-jeux : coloriage, memory, ranger, labyrinthe, robot ─ maison → hub
+       └── Espace parent (code) ◀         └──▶ Mini-jeux : coloriage, dessin, memory, ranger, labyrinthe, robot ─ maison → hub
 Fin de séance : fête, coche → carte (niveau gagné à 4 sur 5, ou 6 sur 8 ; le suivant s'ouvre)
 Minuteur ou quota atteint → Écran de fin (bloquant, même après rechargement) → code parent → +5/+15 min → hub
 ```
@@ -116,6 +117,9 @@ conteneur de manche porte `data-answer` (utile aux tests e2e). Contrat à plusie
   `if (oldVersion < 5)`. L'import accepte v1 à v5 (`readings` absent avant v5 = vide). Réglage parent :
   `gameSettings.reading = { startStage? }`.
 
+**Hors de la base** : la feuille de dessin en cours de chaque enfant est en `localStorage`
+(`src/socle/storage/sketches.ts`, docs/specs/DESSIN.md §4). Elle n'est pas exportée ; elle est effacée avec l'enfant.
+
 ### Le jeu `reading`
 
 - **Logique pure dans `src/games/reading/`**, sans React ni stockage : `curriculum.ts` (graphèmes, syllabes, mots à
@@ -146,7 +150,7 @@ La page Statistiques d'un enfant (`src/socle/parent/ChildStats.tsx`) ne montre *
 | **Séances terminées / dernière séance** | Séances `completed` (gagnées ou non) ; date de la dernière. |
 | **Items acquis** | Lettre ou syllabe réussie du premier coup 3 fois de suite sur 2 jours différents. |
 | **Confusions, « à accompagner »** | Demandé → choisi les plus fréquents ; jeux où l'enfant répond à peu près au hasard. |
-| **Temps de jeu** | Temps actif compté par l'horloge de session (celui des limites), aujourd'hui et sur 7 jours : « Lecture » (carte d'aventure et séances) et « Mini-jeux » (coloriage, memory, ranger, labyrinthe, robot). Le hub n'est pas montré. `src/games/reading/stats.ts`, `summarizeReadingTime`. |
+| **Temps de jeu** | Temps actif compté par l'horloge de session (celui des limites), aujourd'hui et sur 7 jours : « Lecture » (carte d'aventure et séances) et « Mini-jeux » (coloriage, dessin, memory, ranger, labyrinthe, robot). Le hub n'est pas montré. `src/games/reading/stats.ts`, `summarizeReadingTime`. |
 
 Le suivi du temps (minuteur, quota, `UsageDay.activitySeconds`) n'a pas changé ; le temps du jour reste sur la carte du
 tableau de bord. Les parties des mini-jeux sont toujours enregistrées (`puzzles`, `colorings`) mais ne sont pas affichées.

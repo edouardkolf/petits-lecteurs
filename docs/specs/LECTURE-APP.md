@@ -23,7 +23,7 @@ lecture`, une seule commande par usage.
 | Commandes | `npm run dev`, `npm run build` → `dist/`, `npm test`, `npm run test:e2e` |
 | Parcours proposé | `ms` seulement, affiché « Maternelle » au parent (constante, `src/engine/content.ts`) |
 | Aventure (tuile carte du hub) | **carte des niveaux de lecture** (§3) |
-| Mini-jeux du hub | coloriage, memory, ranger, labyrinthe, robot |
+| Mini-jeux du hub | coloriage, dessin libre, memory, ranger, labyrinthe, robot |
 | Base IndexedDB | `petits-lecteurs` (version 5, ne jamais renommer) |
 | Publication (GitHub Pages) | `https://edouardkolf.github.io/petits-lecteurs/` (`BASE_PATH=/<repo>/`) |
 | Manifeste | nom « Petits Lecteurs », `id: petits-lecteurs`, portée propre : s'installe à côté de Petits Malins (`/educative-app/`) |
