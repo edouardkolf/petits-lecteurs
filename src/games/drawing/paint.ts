@@ -1,6 +1,6 @@
 // Peinture d'une feuille sur un canvas (docs/specs/DESSIN.md §3). Le contexte est réglé en unités de feuille.
 import { emojiUrl } from '../../socle/ui/emoji';
-import { ERASER_W, INKS, LINE_W, STAMPS, STAMP_W, visibleOps, type LineOp, type SketchOp, type StampId } from './model';
+import { ERASER_W, INKS, LINE_W, STAMPS, STAMP_W, type LineOp, type SketchOp, type StampId } from './model';
 
 export type StampImages = Partial<Record<StampId, HTMLImageElement>>;
 
@@ -63,7 +63,7 @@ export function paintSheet(ctx: CanvasRenderingContext2D, ops: readonly SketchOp
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   ctx.restore();
-  for (const op of visibleOps(ops)) {
+  for (const op of ops) {
     if (op.k === 'line') paintLine(ctx, op);
     else if (op.k === 'stamp') {
       const img = images[op.stamp];

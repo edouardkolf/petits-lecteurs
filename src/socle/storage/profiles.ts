@@ -1,7 +1,7 @@
 // Profils enfants : CRUD + suppression en cascade.
 import { getDB } from './db';
 import { GAME_STORES } from './game-records';
-import { deleteSketch } from './sketches';
+import { clearLegacySketch } from './sketches';
 import type { Profile } from './types';
 
 export async function listProfiles(): Promise<Profile[]> {
@@ -32,12 +32,12 @@ export async function saveProfile(
 /**
  * Supprime le profil ET toutes ses données (parties, réglages de niveaux, temps de jeu),
  * et remet `settings.session` / `settings.lock` à null s'ils concernaient ce profil.
- * Tout se fait dans une seule transaction, sauf sa feuille de dessin (hors de la base).
+ * Tout se fait dans une seule transaction.
  */
 export async function deleteProfile(id: string): Promise<void> {
   const db = await getDB();
   const tx = db.transaction(
-    ['profiles' as const, 'runs' as const, 'overrides' as const, 'usage' as const, ...GAME_STORES, 'settings' as const],
+    ['profiles' as const, 'runs' as const, 'overrides' as const, 'usage' as const, ...GAME_STORES, 'sketches' as const, 'settings' as const],
     'readwrite',
   );
   const profiles = tx.objectStore('profiles');
@@ -57,7 +57,7 @@ export async function deleteProfile(id: string): Promise<void> {
   const usageKeys = await usage.index('profileId').getAllKeys(id);
   await Promise.all(usageKeys.map((key) => usage.delete(key)));
 
-  for (const store of GAME_STORES) {
+  for (const store of [...GAME_STORES, 'sketches' as const]) {
     const gameStore = tx.objectStore(store);
     const keys = await gameStore.index('profileId').getAllKeys(id);
     await Promise.all(keys.map((key) => gameStore.delete(key)));
@@ -82,5 +82,5 @@ export async function deleteProfile(id: string): Promise<void> {
   }
 
   await tx.done;
-  deleteSketch(id);
+  clearLegacySketch(id);
 }

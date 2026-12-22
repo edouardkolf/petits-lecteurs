@@ -1,43 +1,67 @@
-// Feuille de dessin en cours, une par enfant (docs/specs/DESSIN.md §4). En localStorage, hors de la base : ce n'est ni
-// une partie ni une statistique, et la base garde ainsi son schéma. Jamais exportée. Texte opaque pour le socle.
-// Stockage plein ou bloqué : le dessin reste à l'écran, il n'est simplement pas gardé.
-import { SANDBOX_DB_NAME, resolveDbName } from './db';
+// CONTRAT — dessins de l'enfant (store "sketches", DB v6). Voir docs/specs/DESSIN.md §4.
+// Un enregistrement = une feuille, modifiable sans limite : ce n'est pas une partie (ni statut, ni statistique).
+// Les gestes sont opaques pour le socle ; le jeu les relit et saute ce qu'il ne connaît pas.
+import { getDB, resolveDbName } from './db';
+import { isFiniteNumber, isNonEmptyString, isPlainObject } from './validate';
 
-function prefix(dbName: string): string {
-  return `${dbName}:sketch:`;
+export interface SketchRecord {
+  id: string;
+  profileId: string;
+  createdAt: number;
+  /** Dernier geste : range la galerie, et désigne la feuille à retrouver en revenant. */
+  updatedAt: number;
+  /** Hauteur de la feuille en unités, pour une largeur de 1000. */
+  height: number;
+  ops: unknown[];
 }
 
-export function loadSketch(profileId: string): string | null {
+const ofProfile = (profileId: string) => IDBKeyRange.bound([profileId], [profileId, []]);
+
+export async function putSketch(record: SketchRecord): Promise<void> {
+  await (await getDB()).put('sketches', record);
+}
+
+export async function removeSketch(id: string): Promise<void> {
+  await (await getDB()).delete('sketches', id);
+}
+
+export async function getSketch(id: string): Promise<SketchRecord | undefined> {
+  return (await getDB()).get('sketches', id);
+}
+
+/** Du plus récent au plus ancien. Seulement les clés : une galerie n'ouvre que la page affichée. */
+export async function listSketchIds(profileId: string): Promise<string[]> {
+  return (await (await getDB()).getAllKeysFromIndex('sketches', 'byDate', ofProfile(profileId))).reverse();
+}
+
+export function isSketchRecord(value: unknown): value is SketchRecord {
+  return (
+    isPlainObject(value) &&
+    isNonEmptyString(value.id) &&
+    isNonEmptyString(value.profileId) &&
+    isFiniteNumber(value.createdAt) &&
+    isFiniteNumber(value.updatedAt) &&
+    isFiniteNumber(value.height) &&
+    value.height > 0 &&
+    Array.isArray(value.ops)
+  );
+}
+
+// ---------- Avant la galerie (22/12/2026) : une seule feuille, en localStorage ----------
+
+const legacyKey = (profileId: string) => `${resolveDbName()}:sketch:${profileId}`;
+
+export function readLegacySketch(profileId: string): string | null {
   try {
-    return localStorage.getItem(prefix(resolveDbName()) + profileId);
+    return localStorage.getItem(legacyKey(profileId));
   } catch {
     return null;
   }
 }
 
-export function saveSketch(profileId: string, sketch: string): void {
+export function clearLegacySketch(profileId: string): void {
   try {
-    localStorage.setItem(prefix(resolveDbName()) + profileId, sketch);
-  } catch {
-    /* voir l'en-tête */
-  }
-}
-
-/** À la suppression d'un enfant. */
-export function deleteSketch(profileId: string): void {
-  try {
-    localStorage.removeItem(prefix(resolveDbName()) + profileId);
-  } catch {
-    /* rien à effacer */
-  }
-}
-
-/** Avec la base du mode test : efface ses feuilles, jamais les vraies. */
-export function deleteSandboxSketches(): void {
-  try {
-    Object.keys(localStorage)
-      .filter((key) => key.startsWith(prefix(SANDBOX_DB_NAME)))
-      .forEach((key) => localStorage.removeItem(key));
+    localStorage.removeItem(legacyKey(profileId));
   } catch {
     /* rien à effacer */
   }

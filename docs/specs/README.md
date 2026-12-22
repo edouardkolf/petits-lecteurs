@@ -12,7 +12,7 @@ les trois specs le respectent, et en cas de désaccord entre deux specs, c'est l
 |---|---|---|
 | Hub et socle commun | [HUB.md](HUB.md) | écran hub, navigation, routes, temps de jeu et fin douce, stockage v2 et export v2, registre des jeux, jeux visibles par enfant, place des statistiques côté parent |
 | Coloriage magique (MS) | [COLORIAGE.md](COLORIAGE.md) | dessins et zones, code magique, pots et récipient de mélange, progression, enregistrements, statistiques |
-| Dessin libre (MS) | [DESSIN.md](DESSIN.md) | lot du 22/12/2026 : feuille blanche, neuf couleurs, neuf tampons, gomme, annuler, feuille neuve ; feuille en cours gardée hors de la base |
+| Dessin libre (MS) | [DESSIN.md](DESSIN.md) | lot du 22/12/2026 : feuille blanche, neuf couleurs, neuf tampons, gomme, annuler, feuille neuve, galerie ; store `sketches`, base et export v6 |
 | Carte des mondes | [CARTE-MONDES.md](CARTE-MONDES.md) | lot du 10/11/2026 : refonte visuelle des quatre mondes, un module par monde, fin de chemin au château de nuages |
 | J'apprends à lire (MS) | [LECTURE.md](LECTURE.md) | lot du 10/11/2026 : programme de lecture en 5 étapes (huit jeux, voix du téléphone, maîtrise par item), accueil propre, store `readings`, stockage v5 et export v5, hub MS à 7 tuiles |
 | Petits Lecteurs (app de lecture) | [LECTURE-APP.md](LECTURE-APP.md) | lot du 22/11/2026 : deuxième app construite depuis le même code, maternelle seulement, aventure = parcours de lecture sur la carte des mondes, mini-jeux au hub, base `petits-lecteurs`, mode admin caché |

@@ -24,6 +24,7 @@ export type IconName =
   | 'eraser'
   | 'stamp'
   | 'sheet'
+  | 'gallery'
   // Espace parent
   | 'children'
   | 'folder'

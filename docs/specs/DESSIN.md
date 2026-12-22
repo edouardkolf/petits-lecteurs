@@ -7,22 +7,26 @@ Statut : **implémenté** (22/12/2026). Cadre : [README.md](README.md), [HUB.md]
 « Ma petite de maternelle me demande un jeu de dessin où elle va dessiner avec les doigts. Il me faudrait un genre de
 paint avec des couleurs basiques et puis j'aimerais un bouton undo, une gomme et des tampons. »
 
+Le même jour, après la mise en ligne : « Bonne idée la galerie. Je te laisse ajouter ça. »
+
 Ni but, ni réussite, ni fin : aucun score, aucune étoile, aucune statistique autre que le temps de jeu.
 
 ## 2. Entrée et écran
 
 Dans le jardin du hub, une feuille pendue à un fil, avec un pot de crayons (place `est2`, [JARDIN.md](JARDIN.md)). Elle
-montre le vrai dessin de l'enfant ; sur une feuille vierge, un soleil et un trait d'exemple.
+montre le dernier dessin de l'enfant ; tant qu'il n'y en a aucun, un soleil et un trait d'exemple.
 
 L'écran (`#/drawing`, `src/games/drawing/DrawingScreen.tsx`) :
 
-- **Barre** : maison à gauche ; feuille neuve, gomme, annuler à droite (56 px).
+- **Barre** : maison à gauche ; galerie, feuille neuve, gomme, annuler à droite (56 px).
 - **Feuille** : toute la place restante.
 - **Plateau de bois**, 5 × 2 cases : neuf couleurs (les six de l'app, plus rose, marron et noir) et une case qui
   retourne le plateau vers les neuf tampons ; la même case, au même endroit, ramène aux couleurs.
 - Aucun texte. Cases d'au moins 54 px de haut, sous les 72 px du cadre §3.7 : les dix restent visibles d'un coup, la
   feuille reste grande, et se tromper de couleur ne coûte qu'un tap.
 - Une seule épaisseur de trait ; une gomme trois fois plus large.
+- **Galerie** (`Gallery.tsx`) : les dessins pendus à des fils, trois par rang, le plus récent d'abord. Le nombre de rangs
+  suit la hauteur de l'écran ; au-delà, deux flèches changent de page. Le crayon ramène à la feuille en cours.
 
 ## 3. Règles
 
@@ -30,20 +34,24 @@ L'écran (`#/drawing`, `src/games/drawing/DrawingScreen.tsx`) :
 2. Plusieurs doigts tracent en même temps : une paume posée fait une tache mais ne bloque jamais le dessin.
 3. Un tampon apparaît sous le doigt, le suit, et se pose quand il se lève. Un seul à la fois.
 4. Choisir une couleur, un tampon ou retourner le plateau quitte la gomme. Retaper la gomme la quitte aussi.
-5. **Annuler** retire le dernier geste (trait, coup de gomme, tampon ou feuille neuve), jusqu'au début de la feuille.
-6. **Feuille neuve** agit sans confirmation parce qu'elle s'annule. L'ancienne feuille est oubliée après 20 gestes sur
-   la nouvelle (`KEEP_BEFORE_CLEAR`).
-7. Un geste qui ne se verrait pas (gommer une feuille vierge) n'est pas retenu : annuler a toujours un effet visible.
+5. **Annuler** retire le dernier geste (trait, coup de gomme ou tampon), jusqu'à l'état de la feuille **à son ouverture** :
+   un vieux dessin rouvert ne peut pas être défait en tapotant.
+6. **Feuille neuve** agit sans confirmation : le dessin est déjà dans la galerie, dont le bouton sursaute. Annuler sur une
+   feuille encore vierge ramène à la précédente.
+7. Un geste qui ne se verrait pas (gommer une feuille vierge) n'est pas retenu.
+8. **Rien n'est à enregistrer.** Chaque geste est gardé ; une feuille vierge n'entre pas dans la galerie.
+9. Toucher un dessin de la galerie le rouvre, et on peut le continuer. Il repasse alors en tête.
+10. L'enfant ne peut pas jeter un dessin. Aucune limite de nombre.
 
 ## 4. Données
 
-- Une feuille = la liste de ses gestes (`SketchOp[]`, `model.ts`), en unités de feuille (largeur 1000). Annuler
-  redessine tout sans le dernier geste.
-- **Une feuille en cours par enfant**, gardée à chaque geste en `localStorage` (`src/socle/storage/sketches.ts`) et
-  retrouvée en revenant, y compris après l'écran de fin. Pas de store IndexedDB : ce n'est ni une partie ni une
-  statistique, et une montée de version de la base ne se défait pas.
-- Conséquences : la feuille n'est **pas dans l'export**, et il n'y a pas de galerie. Une galerie demanderait un store
-  (base v6, export v6).
+- Store IndexedDB **`sketches`** (base v6, `src/socle/storage/sketches.ts`) : une ligne par feuille, avec ses gestes
+  (`SketchOp[]`, `model.ts`) en unités de feuille (largeur 1000) et sa hauteur. Ce n'est pas une partie : ni statut, ni
+  statistique, et une feuille se modifie sans limite. Index `byDate` = `[profileId, updatedAt]`.
+- **Export v6** : les dessins sont dans la sauvegarde. L'import accepte v1 à v6 ; une app restée en v5 refuse un export v6.
+- La feuille retrouvée en revenant, et montrée dans le jardin, est la dernière touchée.
+- **Avant la galerie** (quelques heures le 22/12/2026), l'unique feuille était en `localStorage`. `gallery.ts` la range à la
+  première ouverture ; les feuilles séparées par « feuille neuve » redeviennent des dessins distincts.
 
 ## 5. Temps de jeu et pauses
 
