@@ -17,9 +17,18 @@ import { checkVoice } from '../../socle/ui/voice';
 import { LevelIcon, TRACK_COLORS } from '../../games/reading/LevelIcon';
 import { isPlayable, LEVELS, levelProgress, levelState, type LevelState } from '../../games/reading/levels';
 import { MapScenery } from '../map/MapScenery';
-import { NODE_SIZE, nodePosition, trackHeightFor, worldIdAt, worldIndexForLevel } from '../map/layout';
+import {
+  MAP_WIDTH,
+  mapScale,
+  nodePosition,
+  nodeSizeAt,
+  trackHeightFor,
+  worldIdAt,
+  worldIndexForLevel,
+} from '../map/layout';
 import { pendingWorldEntry, reachedWorldIndex } from '../map/worlds';
 import { WorldBanner } from '../map/WorldBanner';
+import '../map/map.css';
 import '../../games/reading/reading.css';
 import './adventure.css';
 
@@ -152,7 +161,10 @@ export function ReadingMap() {
   };
 
   const count = loaded ? LEVELS.length : 0;
-  const height = trackHeightFor(count);
+  // Tout est calculé à la largeur de référence, puis mis à l'échelle de l'écran avec le décor.
+  const scale = mapScale(width);
+  const height = trackHeightFor(count) * scale;
+  const nodeSize = nodeSizeAt(scale);
 
   return (
     <div class="screen screen--map adv-map" data-testid="adventure-map" data-voice={voiceReady ? 'ready' : 'off'}>
@@ -179,13 +191,13 @@ export function ReadingMap() {
           {loaded &&
             LEVELS.map((level, i) => {
               const state = loaded.states[i] ?? 'locked';
-              const pos = nodePosition(i, count, width);
+              const pos = nodePosition(i, count, MAP_WIDTH);
               const colors = TRACK_COLORS[level.track];
               return (
                 <div
                   key={level.id}
                   class="adv-node"
-                  style={{ left: `${pos.x}px`, top: `${pos.y}px`, width: NODE_SIZE, height: NODE_SIZE }}
+                  style={{ left: `${pos.x * scale}px`, top: `${pos.y * scale}px`, width: nodeSize, height: nodeSize, '--medal': `${nodeSize}px` }}
                   data-world={worldIdAt(worldIndexForLevel(i))}
                 >
                   {state === 'current' && (

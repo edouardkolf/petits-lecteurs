@@ -2,7 +2,6 @@
    .map-*), avec les médaillons du programme de lecture (reading.css, .rd-medal) à la place des disques. */
 
 .adv-node {
-  --medal: 80px;
   position: absolute;
   transform: translate(-50%, -50%);
   display: flex;
