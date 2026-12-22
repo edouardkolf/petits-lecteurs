@@ -96,6 +96,9 @@ export function Celebration({ world, scene, object, skipped = false, onTap, onCa
       if (!alive) return;
       alive = false;
       cancelAnimationFrame(raf);
+      canvas.removeEventListener('webglcontextlost', onLost);
+      fete?.fini();
+      fete = null;
       setMode('simple');
       live.current.onCatch?.();
       live.current.onDone?.();
@@ -126,6 +129,7 @@ export function Celebration({ world, scene, object, skipped = false, onTap, onCa
           if (k > 1) times.push(now);
           if (times.length > 2 && now - (times[0] as number) > 300) break; // très lent : inutile d'insister
           fete.aller(fete.capture + 0.2 + k * 0.05);
+          if (k === 0) fete.sync();
         }
         ms = ((times[times.length - 1] as number) - (times[0] as number)) / (times.length - 1);
         if (still || ms <= BUDGET_MS || !lighten(quality)) break;

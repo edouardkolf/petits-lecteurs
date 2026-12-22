@@ -17,6 +17,10 @@ test('la fête du premier niveau se joue en 3D, puis on repart à la carte', asy
     HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, k: string, o?: object) {
       return get.call(this, k, o && { ...o, failIfMajorPerformanceCaveat: false });
     } as typeof HTMLCanvasElement.prototype.getContext;
+    const param = WebGL2RenderingContext.prototype.getParameter;
+    WebGL2RenderingContext.prototype.getParameter = function (k: number): unknown {
+      return k === 37446 ? 'essai' : param.call(this, k); // cache que la 3D est logicielle
+    };
     let clock = 0;
     const raf = window.requestAnimationFrame.bind(window);
     window.requestAnimationFrame = (cb) => raf(() => cb((clock += 20)));

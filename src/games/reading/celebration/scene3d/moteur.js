@@ -16,6 +16,8 @@ export const hasard = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.545
 
 export function plateau(canvas, { fond, devant, ciel = ['#d9f2ff', '#7fae3e'], soleil = [-0.62, 0.92, 0.75], sol: solo = '#12300c', herbe = true, caustiques = false, lumiere = '#fff0d2', force = 2.7, contreJour = '#ffe2a6', ambiance = 0.62, pelage = [[0.50, 0.43, 0.30], [0.80, 0.80, 0.80], [1.10, 1.01, 0.92]] }) {
   const R = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true });
+  // 3D simulée par le processeur (certains navigateurs la proposent quand même) : bien trop lente, on refuse.
+  const gl = R.getContext(); const puce = gl.getExtension('WEBGL_debug_renderer_info'); if (puce && /swiftshader|llvmpipe|software/i.test(String(gl.getParameter(puce.UNMASKED_RENDERER_WEBGL)))) { R.dispose(); R.forceContextLoss(); throw new Error('fête : pas de 3D matérielle'); }
   R.toneMapping = T.NeutralToneMapping; R.toneMappingExposure = 1.08; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap;
   AMBIANCE.bas.value.setRGB(...pelage[0]); AMBIANCE.haut.value.setRGB(...pelage[1]); AMBIANCE.teinte.value.setRGB(...pelage[2]);
   const S = new T.Scene(); const C = new T.PerspectiveCamera(34, 0.45, 0.1, 80);
@@ -53,7 +55,7 @@ export function plateau(canvas, { fond, devant, ciel = ['#d9f2ff', '#7fae3e'], s
   // Tache d'ombre douce sous un objet
   const teinte = new T.Color(solo); const rgb = [teinte.r, teinte.g, teinte.b].map((v) => Math.round(255 * v ** 0.45 * 0.6)).join(','); const tache = () => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); const d = x.createRadialGradient(64, 64, 4, 64, 64, 62); d.addColorStop(0, `rgba(${rgb},.98)`); d.addColorStop(0.5, `rgba(${rgb},.50)`); d.addColorStop(1, `rgba(${rgb},0)`); x.fillStyle = d; x.fillRect(0, 0, 128, 128); const m = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = 0.012; m.renderOrder = 2; S.add(m); return m; };
   const taille = (w, h, dpr) => { R.setPixelRatio(dpr); R.setSize(w, h, false); C.aspect = w / h; C.updateProjectionMatrix(); };
-  return { R, S, C, L, pret, tache, taille, vent, choc, temps, rendu: () => R.render(S, C), fini: () => { S.traverse((o) => { o.geometry?.dispose(); }); R.dispose(); R.forceContextLoss(); } };
+  return { R, S, C, L, pret, tache, taille, vent, choc, temps, rendu: () => R.render(S, C), /** attend que la puce graphique ait vraiment fini l'image */ sync: () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)), fini: () => { S.traverse((o) => { o.geometry?.dispose(); }); R.dispose(); R.forceContextLoss(); } };
 }
 
 /** Lettre (ou deux lettres, ou étoile) gonflée comme un jouet ; pied au repère (0,0), hauteur h, largeur bornée. */

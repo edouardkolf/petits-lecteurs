@@ -13,6 +13,8 @@ export interface Fete3D {
   /** Nombre de couches de pelage dessinées : 1 toutes, 0,5 deux tiers, 0 la moitié. */
   qualite: (q: number) => void;
   aller: (t: number) => void;
+  /** Attend que la puce graphique ait vraiment fini l'image demandée. */
+  sync: () => void;
   /** Rend le contexte graphique au téléphone. */
   fini: () => void;
 }
