@@ -11,6 +11,7 @@ import {
   PASSAGE_HALF,
   SPACING,
   SPACING_JITTER,
+  WORLD_ORDER,
   buildRoute,
   mapScale,
   nodePosition,
