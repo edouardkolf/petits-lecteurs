@@ -48,33 +48,35 @@ function brins(C = 8, N = 64) {
 }
 let BR = null;
 /** Pelage : des coques fines empilées sur la peau ; chaque poil s'affine vers la pointe et se couche dans le sens du peigne. */
-export function pelage(mesh, { coques = 22, densite = 84 } = {}) {
-  BR ??= brins(); const elan = { value: new T.Vector3() }; const leger = { value: 0 }; const L = [];
-  for (let i = coques; i >= 1; i -= 1) {
-    const h = { value: i / coques }; const m = new T.MeshLambertMaterial({ vertexColors: true, alphaToCoverage: true });
+export function pelage(mesh, { coques = 16, densite = 70 } = {}) {
+  BR ??= brins(); const elan = { value: new T.Vector3() }; const L = [];
+  for (let i = 1; i <= coques; i += 1) {
+    const h = { value: i / coques }; const m = new T.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false });
     m.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, { h, elan, leger, br: { value: BR.t } });
+      Object.assign(s.uniforms, { h, elan, br: { value: BR.t } });
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float occ, lp; attribute vec3 cp; uniform float h; uniform vec3 elan; varying float vOcc, vL; varying vec3 vRepos, vFil;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
           vOcc = occ; vRepos = position; vL = lp; float lg = lp * 0.2; vec3 pe = normalize(cp + 1e-4); vec3 no = normal; vec3 e = elan - no * dot(elan, no);
           transformed += no * lg * (h * (1.0 - 0.30 * h)) + (pe * 0.78 + e) * lg * h * h; vFil = normalize(normalMatrix * (objectNormal * (1.0 - 0.6 * h) + (pe * 1.5 + e) * h));`);
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nprecision highp sampler3D; uniform sampler3D br; uniform float h, leger; varying float vOcc, vL; varying vec3 vRepos, vFil;')
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nprecision highp sampler3D; uniform sampler3D br; uniform float h; varying float vOcc, vL; varying vec3 vRepos, vFil;')
         .replace('#include <color_fragment>', `#include <color_fragment>
-          vec2 b = texture(br, vRepos * ${(densite / BR.C).toFixed(3)}).rg; float haut = 0.50 + 0.50 * b.g; float loin = clamp(fwidth(vRepos.x) + fwidth(vRepos.y) + fwidth(vRepos.z), 0.0, 1.0) * 84.0; float flou = smoothstep(0.35, 1.1, loin); float ep = (0.66 + 0.26 * leger + 0.12 * flou) * (1.0 - pow(h / haut, 1.9)) * smoothstep(0.04, 0.17, vL); float a = ep - b.r; float fw = max(fwidth(b.r) * 0.75, 0.02);
-          if (h > haut || a < -fw || vL < 0.05) discard; diffuseColor.a = clamp(a / fw * 0.5 + 0.5, 0.0, 1.0);
-          float ton = mix(0.66, 1.12, smoothstep(0.0, 0.8, h)); ton = mix(ton, 1.03, clamp(0.62 * leger + 0.62 * flou, 0.0, 0.92)); diffuseColor.rgb *= ton * (0.93 + 0.14 * b.g); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.10, 1.03, 0.94) + 0.02, h * h);`)
+          vec2 b = texture(br, vRepos * ${(densite / BR.C).toFixed(3)}).rg; float loin = length(fwidth(vRepos)) * ${densite.toFixed(1)}; float flou = smoothstep(0.25, 1.0, loin);
+          float haut = mix(0.55 + 0.45 * b.g, 0.80, flou); float ep = 0.74 * (1.0 - pow(min(h / haut, 1.0), 1.7)) * smoothstep(0.04, 0.17, vL) + 0.45 * (1.0 - smoothstep(0.05, 0.32, h)); float w = 0.13 + 0.16 * flou;
+          float a = smoothstep(-w, w, ep - b.r) * (1.0 - smoothstep(0.90, 1.02, h / haut)) * 0.92; a *= smoothstep(0.03, 0.09, vL); if (a < 0.012) discard; diffuseColor.a = a;
+          diffuseColor.rgb = pow(diffuseColor.rgb, vec3(0.80, 0.82, 0.86)); float ton = mix(0.74, 1.10, smoothstep(0.0, 0.85, h)); diffuseColor.rgb *= ton * mix(0.95 + 0.10 * b.g, 1.0, flou); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.08, 1.03, 0.95) + 0.015, h * h);`)
         .replace('#include <aomap_fragment>', `
           vec3 N = normalize(normal); vec3 V = normalize(vViewPosition); vec3 up = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz);
           vec3 amb = mix(vec3(0.50, 0.43, 0.30), vec3(0.80, 0.80, 0.80), 0.5 + 0.5 * dot(N, up)); vec3 ombre = mix(vec3(0.50, 0.32, 0.25), vec3(1.0), vOcc);
-          reflectedLight.indirectDiffuse = amb * 0.62 * diffuseColor.rgb * ombre * mix(mix(0.66, 1.0, h), 0.95, clamp(0.6 * leger + 0.6 * flou, 0.0, 1.0)) * vec3(1.10, 1.01, 0.92); reflectedLight.directDiffuse *= 0.74 * ombre;
+          reflectedLight.indirectDiffuse = amb * 0.82 * diffuseColor.rgb * ombre * mix(0.80, 1.0, h) * vec3(1.10, 1.01, 0.92); reflectedLight.directDiffuse *= 1.02 * ombre;
           #if NUM_DIR_LIGHTS > 0
           vec3 F = normalize(vFil); vec3 H = normalize(directionalLights[0].direction + V); float cs = dot(F, H); float lu = pow(max(0.0, 1.0 - cs * cs), 13.0) * 0.030 * h * vOcc; reflectedLight.directDiffuse += directionalLights[0].color * lu * mix(vec3(1.0), diffuseColor.rgb, 0.5);
           float bord = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 2.6); reflectedLight.directDiffuse += (vec3(1.0, 0.88, 0.68) * 0.42 * max(0.0, 0.55 + 0.45 * dot(N, directionalLights[1].direction)) + 0.04) * bord * h * diffuseColor.rgb * vOcc;
           #endif`);
     };
-    m.customProgramCacheKey = () => `poil${densite}`; const c = mesh.isSkinnedMesh ? new T.SkinnedMesh(mesh.geometry, m) : new T.Mesh(mesh.geometry, m); if (mesh.isSkinnedMesh) c.bind(mesh.skeleton, mesh.bindMatrix); c.receiveShadow = true; c.castShadow = false; c.frustumCulled = false; c.renderOrder = 0; mesh.add(c); L.push(c);
+    m.customProgramCacheKey = () => `poil${densite}`; const c = mesh.isSkinnedMesh ? new T.SkinnedMesh(mesh.geometry, m) : new T.Mesh(mesh.geometry, m); if (mesh.isSkinnedMesh) c.bind(mesh.skeleton, mesh.bindMatrix); c.receiveShadow = true; c.castShadow = false; c.frustumCulled = false; c.renderOrder = 3 + i * 0.03; mesh.add(c); L.push(c);
   }
-  return { elan, coques: L, /** qualite de 0 à 1 : nombre de coques dessinées */ qualite(q) { const p = q > 0.8 ? 0 : q > 0.3 ? 1 : 2; leger.value = p / 2; mesh.material.color?.setScalar([1.12, 1.2, 1.4][p]); L.forEach((c, i) => { c.visible = p === 0 || (p === 1 ? i % 3 !== 1 : i % 2 === 0); }); } };
+  mesh.material.color?.setScalar(1.08);
+  return { elan, coques: L, /** qualite de 0 à 1 : nombre de coques dessinées */ qualite(q) { const p = q > 0.8 ? 0 : q > 0.3 ? 1 : 2; L.forEach((c, i) => { c.visible = p === 0 || (p === 1 ? i % 3 !== 1 : i % 2 === 1); }); } };
 }
 const brillant = (c, o = {}) => new T.MeshPhysicalMaterial({ color: c, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05, ...o });
 /** Œil vivant : cornée brillante, iris en fibres vu à travers elle, pupille, blanc de l'œil, paupières à cils, regard mobile. */
@@ -105,7 +107,7 @@ export function oeil(r, { iris = ['#c8752f', '#5a2a12', '#170906'], peau = '#c99
   const pg = new T.SphereGeometry(r, 26, 18); pg.scale(0.99, 1.13, 0.50); pg.computeVertexNormals(); const N = pg.attributes.position.count; const lp = new Uint8Array(N).fill(100); const cp = new Int8Array(N * 3); const co = new Float32Array(N * 3); const oc = new Float32Array(N).fill(1); const cl = new T.Color(poil);
   for (let i = 0; i < N; i += 1) { const x = pg.attributes.position.getX(i); const y = pg.attributes.position.getY(i); const l = Math.hypot(x, y) + 1e-4; cp.set([(x / l) * 90, (y / l) * 90 * (y > 0 ? 1 : 1), 0], i * 3); co.set([cl.r, cl.g, cl.b], i * 3); oc[i] = 1; }
   pg.setAttribute('lp', new T.BufferAttribute(lp, 1, true)); pg.setAttribute('cp', new T.BufferAttribute(cp, 3, true)); pg.setAttribute('color', new T.BufferAttribute(co, 3)); pg.setAttribute('occ', new T.BufferAttribute(oc, 1));
-  const close = new T.Mesh(pg, new T.MeshLambertMaterial({ color: poil })); pelage(close, { coques: 14 }); close.visible = false; g.add(close);
+  const close = new T.Mesh(pg, new T.MeshLambertMaterial({ color: poil })); pelage(close, { coques: 12 }); close.visible = false; g.add(close);
   const arc = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([-1, -0.55, 0, 0.55, 1].map((x) => new T.Vector3(x * r * 0.98, r * (0.42 - 0.78 * x * x), r * (0.88 - 0.24 * x * x)))), 28, r * 0.13, 10), cilM); arc.visible = false; g.add(arc);
   return { g, globe, u, /** o : 1 ouvert, 0 fermé ; joie : yeux en arc ; rx, ry : direction du regard ; pup : taille de pupille */
     pose(o, joie = 0, rx = 0, ry = 0, pup = 0.62) { const j = joie > 0.5; arc.visible = j; globe.visible = !j; close.visible = j; haut.rotation.x = lerpA(0.12, -1.08, o); bas.rotation.x = lerpA(-0.02, 1.25, o); u.regard.value.set(rx, ry); u.pupille.value = pup; } };
