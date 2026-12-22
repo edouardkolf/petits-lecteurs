@@ -16,7 +16,7 @@ import {
   INKS, SHEET_W, STAMPS, STAMP_W, addOp, addPoint, isBlank, parseSketch, undo,
   type InkId, type LineOp, type SketchOp, type StampId,
 } from './model';
-import { paintLine, paintSheet, type StampImages } from './paint';
+import { loadStamps, paintLine, paintSheet, type StampImages } from './paint';
 import './drawing.css';
 
 /** Au-delà, l'œil ne voit plus la différence, et le canvas pèse. */
@@ -85,14 +85,8 @@ export function DrawingScreen() {
   // Images des tampons, puis un nouveau passage pour ceux d'une feuille retrouvée.
   useEffect(() => {
     let alive = true;
-    void Promise.allSettled(
-      STAMPS.map(async ({ id, char }) => {
-        const img = new Image();
-        img.src = emojiUrl(char);
-        await img.decode();
-        imagesRef.current[id] = img;
-      }),
-    ).then(() => {
+    void loadStamps().then((images) => {
+      imagesRef.current = images;
       if (alive) repaint();
     });
     return () => {

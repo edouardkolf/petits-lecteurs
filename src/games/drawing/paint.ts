@@ -1,7 +1,26 @@
 // Peinture d'une feuille sur un canvas (docs/specs/DESSIN.md §3). Le contexte est réglé en unités de feuille.
-import { ERASER_W, INKS, LINE_W, STAMP_W, type LineOp, type SketchOp, type StampId } from './model';
+import { emojiUrl } from '../../socle/ui/emoji';
+import { ERASER_W, INKS, LINE_W, STAMPS, STAMP_W, visibleOps, type LineOp, type SketchOp, type StampId } from './model';
 
 export type StampImages = Partial<Record<StampId, HTMLImageElement>>;
+
+/** Images des tampons, chargées une seule fois. Une image absente n'empêche pas les autres. */
+let stamps: Promise<StampImages> | null = null;
+export function loadStamps(): Promise<StampImages> {
+  stamps ??= (async () => {
+    const images: StampImages = {};
+    await Promise.allSettled(
+      STAMPS.map(async ({ id, char }) => {
+        const img = new Image();
+        img.src = emojiUrl(char);
+        await img.decode();
+        images[id] = img;
+      }),
+    );
+    return images;
+  })();
+  return stamps;
+}
 
 function setPen(ctx: CanvasRenderingContext2D, ink: LineOp['ink']) {
   // La gomme enlève l'encre : la feuille, dessous, réapparaît.
@@ -44,8 +63,7 @@ export function paintSheet(ctx: CanvasRenderingContext2D, ops: readonly SketchOp
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   ctx.restore();
-  // Rien de ce qui précède la dernière feuille neuve ne se voit.
-  for (const op of ops.slice(ops.findLastIndex((o) => o.k === 'clear') + 1)) {
+  for (const op of visibleOps(ops)) {
     if (op.k === 'line') paintLine(ctx, op);
     else if (op.k === 'stamp') {
       const img = images[op.stamp];

@@ -9,7 +9,12 @@ paint avec des couleurs basiques et puis j'aimerais un bouton undo, une gomme et
 
 Ni but, ni réussite, ni fin : aucun score, aucune étoile, aucune statistique autre que le temps de jeu.
 
-## 2. Écran (`#/drawing`, `src/games/drawing/DrawingScreen.tsx`)
+## 2. Entrée et écran
+
+Dans le jardin du hub, une feuille pendue à un fil, avec un pot de crayons (place `est2`, [JARDIN.md](JARDIN.md)). Elle
+montre le vrai dessin de l'enfant ; sur une feuille vierge, un soleil et un trait d'exemple.
+
+L'écran (`#/drawing`, `src/games/drawing/DrawingScreen.tsx`) :
 
 - **Barre** : maison à gauche ; feuille neuve, gomme, annuler à droite (56 px).
 - **Feuille** : toute la place restante.

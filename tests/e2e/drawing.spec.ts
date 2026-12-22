@@ -121,7 +121,16 @@ test('feuille neuve annulable ; le dessin est retrouvé après la maison et apr�
   await page.getByTestId('draw-undo').click();
   const restored = await image(page);
 
+  // Le vrai dessin est pendu dans le jardin : du bleu sur la feuille.
   await backToHub(page);
+  const hung = () =>
+    page.getByTestId('sketch-preview').evaluate((el) => {
+      const c = el as HTMLCanvasElement;
+      const d = (c.getContext('2d') as CanvasRenderingContext2D).getImageData(0, 0, c.width, c.height).data;
+      for (let i = 0; i < d.length; i += 4) if (d[i] === 29 && d[i + 1] === 127 && d[i + 2] === 216 && d[i + 3] === 255) return true;
+      return false;
+    });
+  await expect.poll(hung).toBe(true);
   await page.getByTestId('hub-tile-drawing').click();
   await expect.poll(() => image(page)).toBe(restored);
   expect((await pixel(page, 0.5, 0.7))[3]).toBe(255);
@@ -180,6 +189,9 @@ for (const size of [{ width: 360, height: 640 }, { width: 412, height: 915 }]) {
       await stroke(page, [0.82, 0.16]);
       await page.waitForTimeout(400);
       await page.screenshot({ path: `${process.env.SHOTS}/tampons-${size.width}.png` });
+      await backToHub(page);
+      await page.waitForTimeout(900);
+      await page.screenshot({ path: `${process.env.SHOTS}/jardin-${size.width}.png` });
     }
   });
 }

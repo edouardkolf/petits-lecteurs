@@ -87,6 +87,29 @@ export function addPoint(pts: number[], x: number, y: number): boolean {
   return true;
 }
 
+/** Ce qui se voit : rien de ce qui précède la dernière feuille neuve. */
+export function visibleOps(ops: readonly SketchOp[]): SketchOp[] {
+  return ops.slice(ops.findLastIndex((o) => o.k === 'clear') + 1);
+}
+
+/** Le cadre [x, y, largeur, hauteur] du dessin, traits et tampons compris ; null sur une feuille vierge. La gomme ne compte pas. */
+export function sketchBounds(ops: readonly SketchOp[]): [number, number, number, number] | null {
+  let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
+  const grow = (x: number, y: number, r: number) => {
+    x0 = Math.min(x0, x - r);
+    y0 = Math.min(y0, y - r);
+    x1 = Math.max(x1, x + r);
+    y1 = Math.max(y1, y + r);
+  };
+  for (const op of visibleOps(ops)) {
+    if (op.k === 'stamp') grow(op.x, op.y, STAMP_W / 2);
+    else if (op.k === 'line' && op.ink !== null) {
+      for (let i = 0; i < op.pts.length; i += 2) grow(op.pts[i] as number, op.pts[i + 1] as number, LINE_W / 2);
+    }
+  }
+  return x0 === Infinity ? null : [x0, y0, x1 - x0, y1 - y0];
+}
+
 function isOp(value: unknown): value is SketchOp {
   if (typeof value !== 'object' || value === null) return false;
   const v = value as Record<string, unknown>;
