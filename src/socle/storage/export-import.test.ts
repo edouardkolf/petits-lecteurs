@@ -571,7 +571,7 @@ describe('F2 : lignes orphelines (enfant absent de la sauvegarde)', () => {
       runs: 0,
       gameRecords: 0,
       skipped: bundle.runs.length + bundle.overrides.length + bundle.usage.length + bundle.dictations.length +
-        bundle.colorings.length + bundle.tictactoes.length + bundle.hangmans.length + bundle.puzzles.length + bundle.readings.length,
+        bundle.colorings.length + bundle.tictactoes.length + bundle.hangmans.length + bundle.puzzles.length + bundle.readings.length + bundle.sketches.length,
     });
     expect(await listProfiles()).toEqual([]);
     // Les anciennes données du profil (avant cet import) ont bien été remplacées, pas conservées.
