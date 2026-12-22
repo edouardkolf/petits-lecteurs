@@ -13,6 +13,7 @@ import { listReadings } from '../../socle/storage/readings';
 import { computeProgress, type ReadingSettings } from './progress';
 import { getLevel, isLevelPass, isPlayable, levelProgress, levelState, type LevelProgress, type ReadingLevel } from './levels';
 import { planLevel } from './session';
+import { preloadEngine } from './celebration/scenes';
 import { ReadingEnd, type EndInfo } from './ReadingEnd';
 import { ReadingSession } from './ReadingSession';
 import type { ReadingAnswer, ReadingProgress, ReadingSessionPlan } from './types';
@@ -53,8 +54,11 @@ export function ReadingScreen({ levelId }: ReadingScreenProps) {
 
   useEffect(() => {
     aliveRef.current = true;
+    // Le moteur 3D de la fête se charge tranquillement pendant la séance.
+    const preload = window.setTimeout(preloadEngine, 4000);
     return () => {
       aliveRef.current = false;
+      window.clearTimeout(preload);
     };
   }, []);
 

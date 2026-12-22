@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { GameBackdrop } from '../../screens/map/GameBackdrop';
 import { IconButton } from '../../socle/ui/IconButton';
 import { Icon } from '../../socle/ui/icons/Icon';
-import { playFanfare } from '../../socle/ui/sound';
+import { playFanfare, playStar } from '../../socle/ui/sound';
 import { cancelSpeech, speak } from '../../socle/ui/voice';
 import { Celebration } from './celebration/Celebration';
 import { celebrationObject, celebrationWorld, pickScene } from './celebration/choose';
@@ -32,16 +32,9 @@ interface ReadingEndProps {
   onContinue: () => void;
 }
 
-/** Le bouton « continuer » apparaît quand la scène a fini son geste principal (2,2 s, comme dans les maquettes). */
-const CELEBRATION_BUTTON_MS = 2200;
-
-function prefersReducedMotion(): boolean {
-  return typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
-}
-
 export function ReadingEnd({ info, profileId, onContinue }: ReadingEndProps) {
   const won = info.passed;
-  const [ready, setReady] = useState(() => won && prefersReducedMotion());
+  const [ready, setReady] = useState(false);
   const [skipped, setSkipped] = useState(false);
   const colors = TRACK_COLORS[info.level.track];
   // Un tirage par fin de niveau gagné (le sac de chaque monde est mémorisé par profil).
@@ -53,10 +46,9 @@ export function ReadingEnd({ info, profileId, onContinue }: ReadingEndProps) {
 
   useEffect(() => {
     if (won) {
-      // Niveau gagné : la musique de réussite démarre avec l'action, aucune voix.
-      playFanfare();
-      const show = window.setTimeout(() => setReady(true), CELEBRATION_BUTTON_MS);
-      return () => window.clearTimeout(show);
+      // Niveau gagné : un tintement tout de suite, la fanfare quand l'animal attrape la lettre (onCatch), aucune voix.
+      playStar();
+      return undefined;
     }
     const talk = window.setTimeout(() => void speak('On réessaie !', { rate: 0.9 }), 600);
     const show = window.setTimeout(() => setReady(true), 1200);
@@ -85,6 +77,8 @@ export function ReadingEnd({ info, profileId, onContinue }: ReadingEndProps) {
             setSkipped(true);
             setReady(true);
           }}
+          onCatch={playFanfare}
+          onDone={() => setReady(true)}
         />
       ) : (
         <>

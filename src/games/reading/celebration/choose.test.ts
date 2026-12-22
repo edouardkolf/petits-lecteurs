@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LEVELS } from '../levels';
 import { celebrationObject, celebrationWorld, drawFromBag, type Bag } from './choose';
-import { loadScene, SCENE_ANIMALS } from './scenes';
-import { renderScene, resolveDataT } from './render';
-import { buildObject } from './object';
+import { SCENE_ANIMALS } from './scenes';
 
 describe('objet de la fête', () => {
   it('lettre du niveau pour les jeux de lettres, étoile pour tous les autres', () => {
@@ -66,44 +64,5 @@ describe('sac mélangé des animaux', () => {
   it('ignore un sac abîmé ou périmé', () => {
     const { animal } = drawFromBag({ left: ['licorne'], last: 'zzz' }, animals);
     expect(animals).toContain(animal);
-  });
-});
-
-describe('rendu des scènes', () => {
-  const objects = ['M', 'OU', 'CH', 'É', 'W', 'I', 'star'];
-  const keys = Object.entries(SCENE_ANIMALS).flatMap(([world, list]) => list.map((a) => `${world}-${a}`));
-
-  it('les 12 scènes se rendent pour tous les types d’objet, sans attribut ni valeur non résolus', async () => {
-    expect(keys).toHaveLength(12);
-    expect(await loadScene('inconnu-xx')).toBeNull();
-    for (const key of keys) {
-      const scene = (await loadScene(key))!;
-      expect(scene, key).not.toBeNull();
-      for (const object of objects) {
-        const r = renderScene(scene, object);
-        expect(r.svg).not.toContain('data-t=');
-        expect(r.svg).not.toMatch(/NaN|undefined|\{[^}]*(hw|hh)[^}]*\}/);
-        expect(r.css).not.toContain('NaN');
-        expect(r.css).toContain('forwards');
-        expect(r.css).not.toContain('infinite');
-        expect(r.vars).not.toContain('NaN');
-      }
-    }
-  });
-
-  it('la boîte plus large des sons à deux lettres garde la hauteur d’une lettre seule', () => {
-    const one = buildObject('M', 170, 112);
-    const two = buildObject('OU', 170, 112);
-    expect(two.hw).toBeGreaterThan(one.hw);
-    expect(Math.abs(two.hh - one.hh)).toBeLessThan(2);
-  });
-
-  it('résout data-t : remplace l’attribut existant ou l’ajoute', () => {
-    const o = buildObject('M', 170, 112);
-    const out = resolveDataT('<ellipse data-t="rx={hw+10}" rx="60" ry="9"/><g data-t="transform=translate({100-hw} 5)">', o);
-    expect(out).toContain(`rx="${Math.round((o.hw + 10) * 100) / 100}"`);
-    expect(out).not.toContain('rx="60"');
-    expect(out).toContain('ry="9"');
-    expect(out).toMatch(/<g transform="translate\([\d.]+ 5\)">/);
   });
 });

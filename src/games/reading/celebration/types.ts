@@ -1,14 +1,29 @@
 // Types communs de la fête de fin de niveau.
 
-/** Monde d'une scène, nommé comme dans les maquettes (et `data-world`). */
+/** Monde d'une scène (et `data-world`). */
 export type CelebrationWorld = 'foret' | 'mer' | 'montagne' | 'nuages';
 
-/** Une scène : son dessin SVG (dans un repère 412 × 915), ses keyframes CSS et la boîte de l'objet. */
+/** Une fête prête à jouer sur un canvas : l'image de l'instant t (en secondes) ne dépend que de t. */
+export interface Fete3D {
+  /** Instant où l'animal attrape la lettre ; la danse tourne ensuite sans fin. */
+  capture: number;
+  /** Décor chargé. */
+  pret: Promise<unknown>;
+  taille: (largeur: number, hauteur: number, densite: number) => void;
+  /** Nombre de couches de pelage dessinées : 1 toutes, 0,5 deux tiers, 0 la moitié. */
+  qualite: (q: number) => void;
+  aller: (t: number) => void;
+  /** Rend le contexte graphique au téléphone. */
+  fini: () => void;
+}
+
+export interface MatierePremiere {
+  J: unknown;
+  POLICE: unknown;
+  fond: string;
+  devant: string;
+}
+
 export interface SceneModule {
-  title: string;
-  /** Boîte [largeur, hauteur] dans laquelle l'objet est ajusté. */
-  box: readonly [number, number];
-  /** Marquage SVG ; les emplacements d'objet (`objSlot`) et les attributs `data-t` sont résolus au rendu. */
-  svg: () => string;
-  css: () => string;
+  scene: (canvas: HTMLCanvasElement, texte: string, matiere: MatierePremiere) => Fete3D;
 }

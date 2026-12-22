@@ -1,0 +1,27 @@
+// Un animal prêt à jouer : corps sculpté, pelage, regard, nez, dents, piquants ou corne, et une pose « écrasement / étirement ».
+import * as T from 'three';
+import { corps, oeil, brillant } from './corps.js';
+const IRIS = { brun: ['#c8752f', '#5a2a12', '#170906'], bleu: ['#4fc3f0', '#1d5f9e', '#071a33'], or: ['#ffc23a', '#a65a10', '#2a1204'], violet: ['#c99bff', '#6a3fb5', '#1c0c3a'], vert: ['#a8d44a', '#4b7a1c', '#142406'] };
+export function acteur(S, J, { iris = 'brun', paupiere } = {}) {
+  const x = J.x; const A = corps(J); const { os, monde, mesh } = A; const g = new T.Group(); const pivot = new T.Group(); const hc = x.centre ?? 0.85; g.add(pivot); mesh.position.y = -hc; pivot.add(mesh); S.add(g); const lisse = !J.lp;
+  const pose = (o, p, nom) => { const m = monde[nom]; o.position.set(p[0] - m[0], p[1] - m[1], p[2] - m[2]); os[nom].add(o); return o; };
+  const yeux = x.yeux.map(([a, b, c, rx, ry, r, cote, nom]) => { const e = oeil(r, { cote, iris: IRIS[iris], peau: x.peau ?? '#e9c79c', poil: paupiere ?? (lisse ? x.peau : '#fff2e2'), lisse }); pose(e.g, [a, b, c], nom); e.g.rotation.set(rx, ry, 0); return e; });
+  const tete = os.tete ? 'tete' : 'corps';
+  if (x.nez) { const [a, b, c, r, coul] = x.nez; const n = new T.Mesh(new T.SphereGeometry(r, 24, 16), brillant(coul, { roughness: 0.3 })); n.scale.set(1.2, 0.8, 0.8); n.castShadow = true; pose(n, [a, b, c], tete); }
+  if (x.dents) { const [, b, c, k = 1] = x.dents; for (const s of [-1, 1]) { const d = new T.Mesh(new T.CapsuleGeometry(0.018 * k, 0.02 * k, 4, 10), new T.MeshStandardMaterial({ color: '#ffffff', roughness: 0.35 })); pose(d, [s * 0.019 * k, b - 0.008 * (k - 1), c], tete); } }
+  if (x.sourire) { const { nx, ny, p, os: nom } = x.sourire; const I = []; const co = []; const c1 = new T.Color('#5a1420'); const c2 = new T.Color('#ff7f92'); const c = new T.Color(); const m = monde[nom]; const q = p.map((w, i) => w - m[i % 3]);
+    for (let i = 0; i < nx; i += 1) for (let j = 0; j < ny; j += 1) { const k = Math.min(1, Math.max(0, (j / (ny - 1) - 0.52 + 0.22 * Math.abs((i / (nx - 1)) * 2 - 1) ** 2 * -1) * 6)); c.copy(c1).lerp(c2, k); c.toArray(co, (i * ny + j) * 3); if (i < nx - 1 && j < ny - 1) { const a = i * ny + j; I.push(a, a + 1, a + ny, a + ny, a + 1, a + ny + 1); } }
+    const b = new T.BufferGeometry(); b.setAttribute('position', new T.Float32BufferAttribute(q, 3)); b.setAttribute('color', new T.Float32BufferAttribute(co, 3)); b.setIndex(I); b.computeVertexNormals(); const M = new T.Mesh(b, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); os[nom].add(M); }
+  let piq = null;
+  if (x.piquants) { piq = []; const cone = new T.ConeGeometry(0.030, 0.27, 7, 3); cone.translate(0, 0.115, 0); const p = cone.attributes.position; const co = new Float32Array(p.count * 3); const c0 = new T.Color('#4a2f20'); const c1 = new T.Color('#fff0d2'); const c = new T.Color(); for (let i = 0; i < p.count; i += 1) { const h = Math.min(1, Math.max(0, (p.getY(i) + 0.02) / 0.27)); c.copy(c0).lerp(c1, h < 0.45 ? h * 0.35 : 0.16 + ((h - 0.45) / 0.55) * 0.84); c.toArray(co, i * 3); } cone.setAttribute('color', new T.BufferAttribute(co, 3)); const up = new T.Vector3(0, 1, 0);
+    for (const nom of new Set(x.piquants.map((q) => q[6]))) { const L = x.piquants.filter((q) => q[6] === nom); const M = new T.InstancedMesh(cone, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.5 }), L.length); const o = new T.Object3D(); const m = monde[nom]; L.forEach((q, i) => { o.position.set(q[0] - m[0], q[1] - m[1], q[2] - m[2]); o.quaternion.setFromUnitVectors(up, new T.Vector3(q[3], q[4], q[5])); o.scale.setScalar(0.85 + 0.35 * (((i * 7919) % 97) / 97)); o.updateMatrix(); M.setMatrixAt(i, o.matrix); }); M.castShadow = true; M.receiveShadow = true; M.frustumCulled = false; os[nom].add(M); piq.push(M); } }
+  let corne = null;
+  if (x.corne) { const n = 40; const P = []; const I = []; const h = 0.62; const seg = 18; for (let j = 0; j <= n; j += 1) { const t = j / n; for (let i = 0; i < seg; i += 1) { const a = (i / seg) * 6.283; const r = 0.088 * (1 - t * 0.93) * (1 + 0.13 * Math.sin(a - t * 30)); P.push(Math.cos(a) * r, t * h, Math.sin(a) * r); if (j < n) { const k = j * seg + i; const k1 = j * seg + ((i + 1) % seg); I.push(k, k + seg, k1, k1, k + seg, k1 + seg); } } } const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(P, 3)); q.setIndex(I); q.computeVertexNormals(); corne = new T.Mesh(q, brillant('#ffc23a', { roughness: 0.25, metalness: 0.25 })); corne.castShadow = true; pose(corne, x.corne, 'tete'); corne.rotation.x = 0.32; }
+  const v = new T.Vector3();
+  return { ...A, g, pivot, yeux, piq, corne, hc, haut: x.haut, groupe: g,
+    /** pieds en (x, y, z) ; e : étirement (+) ou écrasement (−) ; rotations du corps autour de son centre */
+    place(px, py, pz, { e = 0, rx = 0, ry = 0, rz = 0, k = 1 } = {}) { const w = 1 / Math.sqrt(1 + e); g.position.set(px, py + hc * (1 + e) * k, pz); g.scale.set(w * k, (1 + e) * k, w * k); g.rotation.set(0, ry, rz); pivot.rotation.set(rx, 0, 0); },
+    regard(o, joie, rx, ry, pup, taille = 1) { yeux.forEach((e) => { e.pose(o, joie, rx, ry, pup); e.g.scale.setScalar(taille); }); },
+    /** position monde d'un point du corps au repos, porté par un os */
+    point(nom, p, out = v) { const m = monde[nom]; g.updateMatrixWorld(true); return out.set(p[0] - m[0], p[1] - m[1], p[2] - m[2]).applyMatrix4(os[nom].matrixWorld); } };
+}

@@ -106,7 +106,8 @@ test('niveau 1 (tambour seul, 5 questions) gagné → le niveau 2 s’ouvre sur 
   await expect(party).toHaveAttribute('data-world', 'foret');
   await expect(party).toHaveAttribute('data-object', 'star');
   await expect(party).toHaveAttribute('data-scene', /^foret-(ecureuil|herisson|lapin)$/);
-  await expect(page.locator('[data-testid="reading-celebration"] svg')).toBeVisible();
+  // Pas de carte graphique ici : la fête simple (décor et étoile) prend le relais de la 3D.
+  await expect(party).toHaveAttribute('data-mode', 'simple', { timeout: 8_000 });
   await expect(page.getByTestId('reading-end-continue')).toBeVisible({ timeout: 6_000 });
   expect((await spokenTexts(page)).slice(spokenAtEnd)).toEqual([]);
   await finishEnd(page);

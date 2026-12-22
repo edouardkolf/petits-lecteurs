@@ -1,5 +1,4 @@
-/* Fête de fin de niveau. Les keyframes de chaque scène sont produites avec la scène (scenes/*.ts) et injectées dans un
- * <style> au rendu ; ici : le conteneur et les règles communes. */
+/* Fête de fin de niveau : le décor en image tout de suite, la scène 3D par-dessus dès qu'elle est prête. */
 .cel {
   position: absolute;
   inset: 0;
@@ -7,25 +6,71 @@
   background: #cbe8fb;
 }
 
-.cel__svg {
+.cel__decor {
+  position: absolute;
+  inset: 0;
+  background-position: 50% 42%;
+  background-size: cover;
+}
+
+/* Écran large : le décor flou borde la scène, cadrée pour un téléphone tenu droit. */
+@media (min-aspect-ratio: 67/100) {
+  .cel__decor {
+    inset: -40px;
+    filter: blur(22px);
+  }
+}
+
+.cel__canvas {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 50%;
   display: block;
-  width: 100%;
-  height: 100%;
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity 0.25s ease-out;
 }
 
-.cel__svg * {
-  transform-box: view-box;
+.cel--live .cel__canvas {
+  opacity: 1;
 }
 
-/* Un toucher sur la scène, ou mouvement réduit : pose finale tout de suite (l'animation dure 3 s sur 4 s de ligne de
- * temps ; un délai de -3 s la place déjà à son terme). */
-.cel--skipped *,
-.cel--skipped *::before {
-  animation-delay: -3s !important;
+.cel--simple .cel__canvas {
+  display: none;
+}
+
+/* Fête simple, quand le téléphone n'a pas de 3D : la lettre arrive en rebondissant dans le décor. */
+.cel__object {
+  position: absolute;
+  z-index: 1;
+  top: 34%;
+  left: 0;
+  right: 0;
+  color: #ff5c78;
+  font: 700 min(46vw, 34vh) / 1 'Fredoka Variable', sans-serif;
+  text-align: center;
+  text-shadow: 0 0.02em 0 #e8405f, 0 0.045em 0 #d0304f, 0 0.07em 0 #b82443, 0 0.13em 0.12em rgb(0 0 0 / 30%);
+  animation: cel-pop 0.9s cubic-bezier(0.3, 1.7, 0.5, 1) both;
+}
+
+.cel__object--star {
+  color: #ffc22e;
+  text-shadow: 0 0.02em 0 #f2a413, 0 0.045em 0 #e0900a, 0 0.07em 0 #c97c05, 0 0.13em 0.12em rgb(0 0 0 / 30%);
+}
+
+@keyframes cel-pop {
+  from {
+    transform: translateY(-70vh) rotate(-12deg);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cel * {
-    animation-delay: -3s !important;
+  .cel__object {
+    animation: none;
+  }
+
+  .cel__canvas {
+    transition: none;
   }
 }
