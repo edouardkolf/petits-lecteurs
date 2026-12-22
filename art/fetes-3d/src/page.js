@@ -1,0 +1,7 @@
+import { scene } from './lapin.js';
+const $ = (s) => document.querySelector(s); let sc = null; let t0 = 0; let texte = 'M'; let n = 0; let tm = 0; let dpr = Math.min(devicePixelRatio || 1, 2); let lent = 0;
+function lance(x) { texte = x; const v = document.createElement('canvas'); const old = $('#v'); old.replaceWith(v); v.id = 'v'; sc?.R.dispose(); sc?.R.forceContextLoss?.(); sc = null; document.querySelectorAll('[data-l]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.l === x)); const s = scene(v, x); s.taille(innerWidth, innerHeight, dpr); s.pret.then(() => { s.aller(0.01); s.aller(3.7); s.aller(0); sc = s; t0 = performance.now() + 150; n = 0; tm = performance.now(); document.body.classList.add('pret'); }); }
+function tour(now) { requestAnimationFrame(tour); if (!sc) return; const t = Math.max(0, (now - t0) / 1000); sc.aller(t); n += 1; if (now - tm > 1000) { const i = Math.round((n * 1000) / (now - tm)); $('#fps').textContent = `${i} images/s`; if (i < 45 && dpr > 1.25 && (lent += 1) > 1) { dpr = Math.max(1.25, dpr - 0.25); lent = 0; sc.taille(innerWidth, innerHeight, dpr); } n = 0; tm = now; } }
+addEventListener('resize', () => sc?.taille(innerWidth, innerHeight, dpr));
+document.querySelectorAll('[data-l]').forEach((b) => b.addEventListener('click', () => lance(b.dataset.l))); $('#re').addEventListener('click', () => { t0 = performance.now(); });
+try { lance('M'); requestAnimationFrame(tour); } catch (e) { $('#msg').textContent = 'Ce navigateur n’affiche pas la 3D (WebGL).'; }
