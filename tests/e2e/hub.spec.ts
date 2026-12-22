@@ -57,7 +57,7 @@ async function longPressClock(page: Page, locator: ReturnType<Page['getByTestId'
 
 // ==================== 1. Hub : la carte de l'aventure et les mini-jeux ====================
 
-test('hub : carte, coloriage, memory, ranger, labyrinthe et robot, sans texte visible, sans cadenas, en 3 colonnes', async ({ page }) => {
+test('hub : carte, coloriage, memory, ranger, labyrinthe et robot sont des objets du jardin, sans texte visible, sans cadenas', async ({ page }) => {
   await onboardWithChild(page, 'Alice');
   await chooseProfile(page, 'Alice');
 
@@ -65,19 +65,34 @@ test('hub : carte, coloriage, memory, ranger, labyrinthe et robot, sans texte vi
   await expect(hub).toBeVisible();
   await expect(hub.getByTestId('hub-tile-map')).toBeVisible();
   for (const id of ['coloring', 'memory', 'order', 'maze', 'robot']) await expect(hub.getByTestId(`hub-tile-${id}`)).toBeVisible();
-  // La lecture est l'aventure (tuile carte), jamais une tuile de jeu libre ; aucun jeu de Petits Malins.
+  // La lecture est l'aventure (la cabane), jamais un objet de jeu libre ; aucun jeu de Petits Malins.
   for (const id of ['reading', 'dictation', 'tictactoe', 'hangman', 'guess-number', 'code-breaker']) {
     await expect(hub.getByTestId(`hub-tile-${id}`)).toHaveCount(0);
   }
-  await expect(hub.locator('.hub-tiles')).toHaveAttribute('data-count', '6');
+  await expect(hub.locator('.garden-place')).toHaveCount(7); // la cabane, le panneau de la carte et cinq mini-jeux
+  await expect(hub.getByTestId('hub-tile-map')).toHaveAttribute('data-place', 'enseigne');
   await expect(page.getByTestId('parent-access')).toHaveCount(0);
   await expect(hub).toHaveText(''); // aucun texte visible (règle 2, HUB.md §3)
-  const cols = await page
-    .locator('.hub-tiles')
-    .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length);
-  expect(cols).toBe(3);
+  // Chaque objet se touche : au moins 72 px, entièrement à l'écran, y compris sur le plus petit téléphone (JARDIN.md §3).
+  await page.setViewportSize({ width: 360, height: 640 });
+  // Le décor se recale juste après le changement de taille : on réessaie jusqu'à ce qu'il soit posé.
+  await expect(async () => {
+    for (const place of await hub.locator('.garden-place').all()) {
+      const box = (await place.boundingBox())!;
+      expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(72);
+      expect(box.x).toBeGreaterThanOrEqual(-1);
+      expect(box.y).toBeGreaterThanOrEqual(-1);
+      expect(box.x + box.width).toBeLessThanOrEqual(361);
+      expect(box.y + box.height).toBeLessThanOrEqual(641);
+    }
+  }).toPass({ timeout: 5000 });
   const scrolls = await page.evaluate(() => document.documentElement.scrollHeight > window.innerHeight);
   expect(scrolls).toBe(false);
+
+  // Le panneau mène à la même carte que la cabane.
+  await hub.getByTestId('hub-map-sign').click();
+  await expect(page.locator('.screen--map')).toBeVisible();
+  await backToHub(page);
 
   // Carte → maison → hub.
   await openMap(page);
