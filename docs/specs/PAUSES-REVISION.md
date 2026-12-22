@@ -59,7 +59,7 @@ l'aventure mesure ce qu'elle **apprend**.
 
 Là où la spec laissait un choix ouvert (à valider par le PM) :
 
-1. **Compteur** : temps actif cumulé dans les 5 mini-jeux (`ActivityId` coloring, memory, order, maze, robot), tenu par
+1. **Compteur** : temps actif cumulé dans les 6 mini-jeux (`ActivityId` coloring, drawing, memory, order, maze, robot), tenu par
    `SessionProvider` (même boucle de 5 s que le temps de jeu) et **persisté par enfant** dans `AppSettings.pauseMs`
    (jamais exporté) : recharger l'app ou changer de jeu ne le remet pas à zéro. Remis à 0 quand une pause se termine
    (normalement ou au 3e échec) ; il reste dû si la pause est interrompue (retour Android, fin du temps de jeu).
@@ -67,7 +67,7 @@ Là où la spec laissait un choix ouvert (à valider par le PM) :
 2. **Unité** : le jeu appelle `useReviewPause().checkpoint(resume)` comme `useSoftEnd.checkpoint`. Memory, ranger,
    labyrinthe, robot : au début de la manche suivante (la manche résolue reste affichée dessous) ou au choix de la
    difficulté ; coloriage : juste après une case peinte (jamais pendant la fête de fin de dessin : au choix du dessin
-   suivant). Jamais au milieu d'un geste. Le jeu reste monté, son état est conservé, son temps actif (coloriage) est
+   suivant) ; dessin libre : quand le doigt se lève. Jamais au milieu d'un geste. Le jeu reste monté, son état est conservé, son temps actif (coloriage) est
    arrêté ; la fin douce attend la pause (`busy`), et la pause cède tout de suite si le temps tombe.
 3. **Temps** : tant que la pause est ouverte, le temps actif est imputé à `'reading'` (usage) et ne compte pas pour la
    pause suivante.

@@ -1,6 +1,6 @@
 // Mode test (bac à sable admin) : actions communes au badge, à son overlay et aux Réglages.
 // Le drapeau et la base séparée vivent dans `storage/db.ts` ; ici, seulement « puis on recharge ».
-import { deleteSandboxDB, setSandboxFlag } from '../storage';
+import { deleteSandboxDB, deleteSandboxSketches, setSandboxFlag } from '../storage';
 
 function reloadAtRoot(): void {
   try {
@@ -25,5 +25,6 @@ export function leaveSandbox(): void {
 /** Efface la base de test puis recharge : premier lancement à nouveau. */
 export async function resetSandbox(): Promise<void> {
   await deleteSandboxDB();
+  deleteSandboxSketches();
   reloadAtRoot();
 }

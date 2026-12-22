@@ -94,7 +94,7 @@ function statValue(card: ReturnType<Page['getByTestId']>, label: string): Return
 
 // ==================== 1. Bascules de jeux : tout, puis rien, puis retour au défaut ====================
 
-const MINI_GAMES = ['coloring', 'memory', 'order', 'maze', 'robot'];
+const MINI_GAMES = ['coloring', 'drawing', 'memory', 'order', 'maze', 'robot'];
 
 test('bascules de jeux dans la fiche enfant : un jeu en moins, puis la carte seule, puis retour au choix par défaut', async ({
   page,

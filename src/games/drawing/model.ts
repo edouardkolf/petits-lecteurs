@@ -1,0 +1,108 @@
+// Dessin libre (docs/specs/DESSIN.md) : le contenu d'une feuille, sans DOM ni stockage.
+// Une feuille est la liste de ses gestes, dans l'ordre. Annuler = retirer le dernier geste et tout redessiner : c'est
+// exact même quand la gomme est passée dessus, ce qu'une pile d'images coûterait bien plus cher à garantir.
+import type { Color } from '../../engine/types';
+import { COLOR_HEX } from '../../socle/ui/palette';
+
+/** Largeur de la feuille en unités ; la hauteur suit la forme de l'écran. */
+export const SHEET_W = 1000;
+export const LINE_W = 38;
+export const ERASER_W = 110;
+export const STAMP_W = 250;
+/** Distance minimale entre deux points gardés : le trait reste lisse, la feuille reste légère. */
+const MIN_STEP = 8;
+/** Une fois ce nombre de gestes faits sur une feuille neuve, l'ancienne feuille n'est plus récupérable. */
+export const KEEP_BEFORE_CLEAR = 20;
+
+export type InkId = Color | 'pink' | 'brown' | 'black';
+export const INKS: readonly { id: InkId; hex: string; label: string }[] = [
+  { id: 'red', hex: COLOR_HEX.red, label: 'Rouge' },
+  { id: 'orange', hex: COLOR_HEX.orange, label: 'Orange' },
+  { id: 'yellow', hex: COLOR_HEX.yellow, label: 'Jaune' },
+  { id: 'green', hex: COLOR_HEX.green, label: 'Vert' },
+  { id: 'blue', hex: COLOR_HEX.blue, label: 'Bleu' },
+  { id: 'purple', hex: COLOR_HEX.purple, label: 'Violet' },
+  { id: 'pink', hex: '#FF7EB6', label: 'Rose' },
+  { id: 'brown', hex: '#8A5630', label: 'Marron' },
+  { id: 'black', hex: '#2B2622', label: 'Noir' },
+];
+
+export const STAMPS = [
+  { id: 'star', char: '⭐', label: 'Étoile' },
+  { id: 'heart', char: '❤️', label: 'Cœur' },
+  { id: 'flower', char: '🌸', label: 'Fleur' },
+  { id: 'butterfly', char: '🦋', label: 'Papillon' },
+  { id: 'unicorn', char: '🦄', label: 'Licorne' },
+  { id: 'cat', char: '🐱', label: 'Chat' },
+  { id: 'sun', char: '☀️', label: 'Soleil' },
+  { id: 'house', char: '🏠', label: 'Maison' },
+  { id: 'tree', char: '🌳', label: 'Arbre' },
+] as const;
+export type StampId = (typeof STAMPS)[number]['id'];
+
+/** Un trait ; `ink: null` = la gomme. `pts` : x, y, x, y… en unités de feuille. */
+export interface LineOp {
+  k: 'line';
+  ink: InkId | null;
+  pts: number[];
+}
+export interface StampOp {
+  k: 'stamp';
+  stamp: StampId;
+  x: number;
+  y: number;
+}
+/** Feuille neuve : un geste comme un autre, donc annulable. */
+export interface ClearOp {
+  k: 'clear';
+}
+export type SketchOp = LineOp | StampOp | ClearOp;
+
+export function isBlank(ops: readonly SketchOp[]): boolean {
+  const last = ops[ops.length - 1];
+  return last === undefined || last.k === 'clear';
+}
+
+/**
+ * Ajoute un geste. Sans effet s'il ne se verrait pas (gommer ou changer une feuille vierge) : sinon « annuler »
+ * semblerait ne rien faire. Oublie l'ancienne feuille quand la nouvelle est bien avancée.
+ */
+export function addOp(ops: readonly SketchOp[], op: SketchOp): SketchOp[] {
+  const invisible = op.k === 'clear' || (op.k === 'line' && op.ink === null);
+  if (invisible && isBlank(ops)) return [...ops];
+  const next = [...ops, op];
+  const clearAt = next.findLastIndex((o) => o.k === 'clear');
+  return clearAt >= 0 && next.length - 1 - clearAt >= KEEP_BEFORE_CLEAR ? next.slice(clearAt + 1) : next;
+}
+
+export function undo(ops: readonly SketchOp[]): SketchOp[] {
+  return ops.slice(0, -1);
+}
+
+/** Ajoute un point au trait s'il est assez loin du précédent ; `true` s'il est gardé. */
+export function addPoint(pts: number[], x: number, y: number): boolean {
+  const n = pts.length;
+  if (n >= 2 && Math.hypot(x - (pts[n - 2] as number), y - (pts[n - 1] as number)) < MIN_STEP) return false;
+  pts.push(Math.round(x), Math.round(y));
+  return true;
+}
+
+function isOp(value: unknown): value is SketchOp {
+  if (typeof value !== 'object' || value === null) return false;
+  const v = value as Record<string, unknown>;
+  if (v.k === 'clear') return true;
+  if (v.k === 'stamp') return STAMPS.some((s) => s.id === v.stamp) && Number.isFinite(v.x) && Number.isFinite(v.y);
+  if (v.k !== 'line' || !(v.ink === null || INKS.some((i) => i.id === v.ink))) return false;
+  return Array.isArray(v.pts) && v.pts.length >= 2 && v.pts.length % 2 === 0 && v.pts.every((n) => Number.isFinite(n));
+}
+
+/** Relit une feuille gardée sur le téléphone. Abîmée ou absente : feuille vierge. Un geste inconnu est sauté. */
+export function parseSketch(raw: string | null): SketchOp[] {
+  if (raw === null) return [];
+  try {
+    const data: unknown = JSON.parse(raw);
+    return Array.isArray(data) ? data.filter(isOp) : [];
+  } catch {
+    return [];
+  }
+}

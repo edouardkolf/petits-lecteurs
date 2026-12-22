@@ -59,6 +59,7 @@ describe('parseHash / toHash', () => {
     { name: 'hub' },
     { name: 'map' },
     { name: 'coloring' },
+    { name: 'drawing' },
     { name: 'reading', levelId: 'sound-a' },
     { name: 'locked' },
     { name: 'parent', path: ['children', 'p1'] },

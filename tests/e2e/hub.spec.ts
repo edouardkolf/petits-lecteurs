@@ -57,19 +57,19 @@ async function longPressClock(page: Page, locator: ReturnType<Page['getByTestId'
 
 // ==================== 1. Hub : la carte de l'aventure et les mini-jeux ====================
 
-test('hub : carte, coloriage, memory, ranger, labyrinthe et robot, sans texte visible, sans cadenas, en 3 colonnes', async ({ page }) => {
+test('hub : carte, coloriage, dessin, memory, ranger, labyrinthe et robot, sans texte visible, sans cadenas, en 3 colonnes', async ({ page }) => {
   await onboardWithChild(page, 'Alice');
   await chooseProfile(page, 'Alice');
 
   const hub = page.getByTestId('hub');
   await expect(hub).toBeVisible();
   await expect(hub.getByTestId('hub-tile-map')).toBeVisible();
-  for (const id of ['coloring', 'memory', 'order', 'maze', 'robot']) await expect(hub.getByTestId(`hub-tile-${id}`)).toBeVisible();
+  for (const id of ['coloring', 'drawing', 'memory', 'order', 'maze', 'robot']) await expect(hub.getByTestId(`hub-tile-${id}`)).toBeVisible();
   // La lecture est l'aventure (tuile carte), jamais une tuile de jeu libre ; aucun jeu de Petits Malins.
   for (const id of ['reading', 'dictation', 'tictactoe', 'hangman', 'guess-number', 'code-breaker']) {
     await expect(hub.getByTestId(`hub-tile-${id}`)).toHaveCount(0);
   }
-  await expect(hub.locator('.hub-tiles')).toHaveAttribute('data-count', '6');
+  await expect(hub.locator('.hub-tiles')).toHaveAttribute('data-count', '7');
   await expect(page.getByTestId('parent-access')).toHaveCount(0);
   await expect(hub).toHaveText(''); // aucun texte visible (règle 2, HUB.md §3)
   const cols = await page

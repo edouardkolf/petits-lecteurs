@@ -5,7 +5,7 @@ serveur) : les données restent sur le téléphone.
 
 - **Pour l'enfant** : un hub sans texte. La tuile « carte » mène à l'**aventure de lecture** : 104 niveaux posés sur la
   carte des mondes (forêt, mer, montagne, nuages), de l'écoute des syllabes aux premiers mots, dits par la voix du
-  téléphone. Le hub propose aussi cinq mini-jeux libres : coloriage magique, memory, ranger, labyrinthe, robot.
+  téléphone. Le hub propose aussi six mini-jeux libres : coloriage magique, dessin libre, memory, ranger, labyrinthe, robot.
 - **Pour le parent** : espace protégé par code, une fiche par enfant (étape de départ en lecture, jeux visibles, palier
   du coloriage), minuteur de session et quota quotidien avec fin douce, écran de verrouillage, statistiques de lecture
   (niveaux gagnés, items acquis, confusions, temps de jeu), export et import JSON.
