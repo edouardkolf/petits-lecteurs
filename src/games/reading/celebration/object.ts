@@ -2,6 +2,9 @@
 // Même construction que les maquettes : l'objet est posé sur sa base en (0,0), centré, et tient dans une boîte
 // BW × BH ; les sons à deux lettres (OU, CH…) ont une boîte plus large pour garder la même hauteur de lettre.
 
+import { imageUrl } from './images';
+import BOXES from './relief/objets.json';
+
 /** Fredoka 650, en em : [avance, encre gauche, encre droite]. */
 const MET: Record<string, readonly [number, number, number]> = {
   A: [0.71, 0, 0.719], B: [0.614, 0.031, 0.594], C: [0.637, 0.016, 0.625], D: [0.661, 0.031, 0.641],
@@ -12,6 +15,15 @@ const MET: Record<string, readonly [number, number, number]> = {
   U: [0.681, 0.031, 0.656], V: [0.727, 0.016, 0.703], W: [0.95, 0, 0.938], X: [0.69, 0.016, 0.688],
   Y: [0.638, 0, 0.641], Z: [0.594, 0.016, 0.578],
 };
+
+/** Image en relief d'un objet (art/fetes/objets.py) : sa boîte [x, y, largeur, hauteur], en em (lettres) ou en rayons (étoile). */
+function relief(label: string, x: number, y: number, k: number): string | null {
+  const box = (BOXES as Record<string, number[]>)[label];
+  const url = imageUrl(`objet-${label}`);
+  if (!box || !url) return null;
+  const [bx, by, bw, bh] = box as [number, number, number, number];
+  return `<image href="${url}" x="${R(x + bx * k)}" y="${R(y + by * k)}" width="${R(bw * k)}" height="${R(bh * k)}"/>`;
+}
 
 export interface ObjectShape {
   /** Dessin SVG de l'objet, base en (0,0). */
@@ -65,7 +77,7 @@ function buildStar(BW: number, BH: number): ObjectShape {
     `<path d="${d}" fill="url(#oStar)" stroke="url(#oStar)" stroke-width="${R(sw)}" stroke-linejoin="round"/>` +
     `<path d="M ${R(-Rr * 0.5)} ${R(cy - Rr * 0.08)} Q ${R(-Rr * 0.42)} ${R(cy - Rr * 0.3)} ${R(-Rr * 0.2)} ${R(cy - Rr * 0.36)}" stroke="#fffbe0" stroke-opacity=".75" stroke-width="${R(Rr * 0.1)}" stroke-linecap="round" fill="none"/>`;
   const hs = R(1.809 * Rr + sw + ol);
-  return { svg, hw: R(0.951 * Rr + sw / 2 + ol), hh: hs, gl: -8, gr: 8, gc: 0, gy: R(-hs + 4) };
+  return { svg: relief('STAR', 0, cy, Rr * 1.04) ?? svg, hw: R(0.951 * Rr + sw / 2 + ol), hh: hs, gl: -8, gr: 8, gc: 0, gy: R(-hs + 4) };
 }
 
 /**
@@ -107,7 +119,7 @@ export function buildObject(label: string, boxW: number, boxH: number): ObjectSh
   // prise du milieu : le centre s'il y a de la matière en haut au centre, sinon la prise de droite
   const gc = base.length === 1 && 'ABCDEFGIOPQRSTZ'.includes(base) ? (gl + gr) / 2 : gr;
   const hh = R((0.703 + 0.05 + 0.025) * fs);
-  return { svg, hw: R((inkW / 2 + 0.03) * fs), hh, gl: R(gl), gr: R(gr), gc: R(gc), gy: R(-hh + 0.05 * fs) };
+  return { svg: relief(text, dx, baseline, fs) ?? svg, hw: R((inkW / 2 + 0.03) * fs), hh, gl: R(gl), gr: R(gr), gc: R(gc), gy: R(-hh + 0.05 * fs) };
 }
 
 /** Dégradés de l'objet (lettre rose, étoile dorée), à poser dans les `defs` de la scène. */

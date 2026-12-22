@@ -257,6 +257,13 @@ function squirrel(p, { parts = 'all' } = {}) {
   return `${back}${arms}${head}`;
 }
 
+/** Décor rendu en 3D (educative-app, art/carte/fetes.py), posé tel quel : `data-vif` dit à art/fetes de ne pas le gonfler. */
+const decor = (nom) => `<image data-vif="" href="{decor-${nom}}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMid slice"/>`;
+
+/** Élément rendu en 3D (fetes.py --devant), centré en (x, y), de largeur w ; hauteur selon SPRITES. */
+const SPRITES = { houppier: 0.8, buisson: 0.8, nuage: 0.5 };
+const sprite = (nom, x, y, w) => `<image data-vif="" href="{decor-${nom}}" x="${r2(x - w / 2)}" y="${r2(y - (w * SPRITES[nom]) / 2)}" width="${r2(w)}" height="${r2(w * SPRITES[nom])}"/>`;
+
 // ---------- Forêt ----------
 function pine(x, y, s, shade = 0) {
   const c = shade ? ['#2f7d4f', '#378a57', '#43995f'] : ['#256b45', '#2f7d4f', '#3a8c5a'];
@@ -307,40 +314,13 @@ function hollowTree(dy = 0) {
     <ellipse cx="84" cy="428" rx="23" ry="28" fill="#3e2410"/>
     <path d="M 64 446 Q 84 458 104 446" stroke="#a06a36" stroke-width="5" stroke-linecap="round" fill="none"/>
     <g class="tree-crown">
-      <circle cx="30" cy="300" r="52" fill="#3f8f45"/>
-      <circle cx="140" cy="300" r="50" fill="#3f8f45"/>
-      <circle cx="84" cy="250" r="72" fill="#4f9d44"/>
-      <circle cx="38" cy="226" r="46" fill="#5fb14f"/>
-      <circle cx="132" cy="220" r="42" fill="#5fb14f"/>
-      <circle cx="58" cy="200" r="16" fill="#86cc6a"/>
-      <circle cx="138" cy="200" r="10" fill="#86cc6a"/>
-      <circle cx="16" cy="276" r="4" fill="#e63946"/><circle cx="118" cy="268" r="4" fill="#e63946"/><circle cx="160" cy="300" r="4" fill="#e63946"/>
+${sprite('houppier', 84, 262, 232)}
     </g>
   </g>`;
 }
 
 function forestBackground(dy = 30) {
-  const flowers = [
-    [36, 700, '#ff8fab'], [120, 752, '#ffd23f'], [385, 700, '#b48cf2'], [300, 752, '#ffffff'],
-    [372, 470, '#ff8fab'], [214, 452, '#ffd23f'], [262, 395, '#ffffff'], [24, 640, '#b48cf2'],
-    [180, 760, '#ff8fab'], [346, 760, '#ffd23f'], [395, 580, '#ffffff'],
-  ];
-  const grassAt = [[70, 690], [150, 720], [262, 730], [372, 660], [395, 750], [20, 770], [220, 775], [320, 440], [175, 440], [395, 540]];
-  return `
-  <defs><linearGradient id="fgnd" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#9fcc76"/><stop offset=".45" stop-color="#b9de8f"/><stop offset="1" stop-color="#c9e89f"/>
-  </linearGradient></defs>
-  <rect width="${W}" height="${H}" fill="url(#fgnd)"/>
-  <ellipse cx="236" cy="640" rx="230" ry="120" fill="#d3eeaa" opacity=".7"/>
-  <ellipse cx="300" cy="860" rx="260" ry="110" fill="#d3eeaa" opacity=".5"/>
-  ${[[20, 120], [70, 96], [125, 118], [180, 92], [232, 116], [288, 96], [342, 118], [396, 98]].map(([x, y], i) => pine(x, y, 1.6, i % 2)).join('')}
-  ${[[42, 190], [150, 176], [262, 186], [372, 172]].map(([x, y], i) => (i % 2 ? roundTree(x, y, 1.5) : pine(x, y, 1.8, 1))).join('')}
-  ${[[218, 262], [330, 250], [395, 300]].map(([x, y], i) => (i === 1 ? roundTree(x, y, 1.7) : pine(x, y, 1.9))).join('')}
-  ${bush(368, 380, 1.5)}${bush(392, 820, 1.4)}${bush(24, 830, 1.3)}
-  ${grassAt.map(([x, y]) => grass(x, y)).join('')}
-  ${flowers.map(([x, y, c]) => flower(x, y, c)).join('')}
-  ${hollowTree(dy)}
-  `;
+  return `${decor('foret')}${hollowTree(dy)}`;
 }
 const treeCrownCss = (dy = 30) =>
   anim('tree-crown', [[0, { r: 0 }], [0.06, { r: -1.4 }], [0.16, { r: 1.4 }], [0.26, { r: -0.9 }], [0.36, { r: 0.4 }], [0.46, { r: 0 }]], { origin: `84px ${330 + dy}px` });
@@ -356,40 +336,12 @@ function cloud(x, y, s, shade = '#c2dbf2') {
   </g>`;
 }
 const SEA_TOP = 330;
-function seaBackground({ waves: skip = [] } = {}) {
-  const waves = [
-    [60, 380, 0.6], [170, 360, 0.5], [300, 395, 0.6], [380, 365, 0.5], [110, 450, 0.8], [250, 470, 0.8], [360, 440, 0.8],
-    [40, 540, 1], [370, 560, 1], [120, 640, 1.2], [300, 680, 1.2], [60, 760, 1.4], [230, 770, 1.3],
-  ].filter((_, i) => !skip.includes(i));
-  return `
-  <defs>
-    <linearGradient id="me-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9dbfa"/><stop offset="1" stop-color="#e8f6ff"/></linearGradient>
-    <linearGradient id="me-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f97cf"/><stop offset=".35" stop-color="#62bde1"/><stop offset=".75" stop-color="#8fd9e8"/><stop offset="1" stop-color="#b4ebe8"/></linearGradient>
-  </defs>
-  <rect width="${W}" height="${H}" fill="url(#me-sky)"/>
-  <circle cx="320" cy="150" r="58" fill="#ffffff" opacity=".4"/><circle cx="320" cy="150" r="38" fill="#ffe68a"/>
-  ${cloud(92, 150, 1.4)}${cloud(250, 92, 1)}${cloud(370, 232, 0.8)}
-  <path d="M 150 210 q 6 -6 12 0 q 6 -6 12 0 M 196 236 q 5 -5 10 0 q 5 -5 10 0" stroke="#6f9cc4" stroke-width="2.4" stroke-linecap="round" fill="none"/>
-  <rect y="${SEA_TOP}" width="${W}" height="${H - SEA_TOP}" fill="url(#me-sea)"/>
-  <path d="M 312 331 Q 340 314 372 331 Z" fill="#f6e7b8"/>
-  <g transform="translate(345 326) scale(.8)">
-    <path d="M 0 0 Q -2 -24 6 -42" stroke="#8b5a2b" stroke-width="4.6" stroke-linecap="round" fill="none"/>
-    <path d="M 6 -42 Q -10 -49 -22 -35 Q -8 -42 6 -42" fill="#4f9d44"/><path d="M 6 -42 Q 23 -51 31 -33 Q 19 -42 6 -42" fill="#5fb14f"/>
-    <path d="M 6 -42 Q 2 -57 -11 -60 Q 2 -51 6 -42" fill="#5fb14f"/><path d="M 6 -42 Q 17 -60 29 -56 Q 15 -51 6 -42" fill="#4f9d44"/>
-  </g>
-  <g transform="translate(64 330) scale(.9)">
-    <path d="M -18 -2 L 18 -2 L 12 7 L -12 7 Z" fill="#e63946"/><path d="M -18 -2 L 18 -2 L 17 1 L -17 1 Z" fill="#ffffff"/>
-    <path d="M 0 -2 L 0 -32" stroke="#6e4420" stroke-width="2"/><path d="M 2 -30 L 16 -6 L 2 -6 Z" fill="#fff7e8"/><path d="M -2 -26 L -12 -6 L -2 -6 Z" fill="#ffd23f"/>
-  </g>
-  ${waves.map(([x, y, s]) => wave(x, y, s)).join('')}`;
+function seaBackground(_opts = {}) {
+  return decor('mer');
 }
-/** Plage du bas (devant les acteurs marins), comme au 1er tour. */
+/** La plage du bas fait partie du décor. */
 function seaBeach() {
-  return `<path d="M 0 806 Q 60 794 120 802 T 240 800 T ${W} 798 V ${H} H 0 Z" fill="#f6e7b8"/>
-  <path d="M 0 806 Q 60 794 120 802 T 240 800 T ${W} 798" stroke="#e8d29a" stroke-width="8" fill="none"/>
-  <path d="M 0 798 Q 60 786 120 794 T 240 792 T ${W} 790" stroke="#ffffff" stroke-width="3.5" stroke-opacity=".85" fill="none"/>
-  <g transform="translate(56 868) rotate(-12)"><path d="M 0 -14 L 4 -4 L 14 -3 L 6 4 L 9 14 L 0 8 L -9 14 L -6 4 L -14 -3 L -4 -4 Z" fill="#ff9a5a" stroke="#ff9a5a" stroke-width="4" stroke-linejoin="round"/></g>
-  <g transform="translate(360 876)"><path d="M -12 4 Q 0 -18 12 4 Z" fill="#ffc2c7"/><path d="M 0 4 L 0 -10 M -6 4 L -3 -8 M 6 4 L 3 -8" stroke="#ff8fab" stroke-width="1.5"/></g>`;
+  return '';
 }
 
 /** Gerbe d'eau : collerette d'écume, gouttes en arc, onde. */
@@ -461,26 +413,8 @@ function mpine(x, y, s) {
   </g>`;
 }
 /** Décor de la montagne (ciel, sommets enneigés, alpage, sapins) ; rocks: false pour retirer les petits rochers. */
-function mountainBackground({ rocks = true, flowers = true } = {}) {
-  return `
-  <defs>
-    <linearGradient id="ma-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9d8f7"/><stop offset="1" stop-color="#e6f4fc"/></linearGradient>
-    <linearGradient id="ma-mead" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b3dc86"/><stop offset=".5" stop-color="#bfe394"/><stop offset="1" stop-color="#d2eeae"/></linearGradient>
-  </defs>
-  <rect width="${W}" height="${H}" fill="url(#ma-sky)"/>
-  <g transform="translate(70 120)"><path d="M -40 0 Q -44 -16 -28 -18 Q -24 -36 -4 -32 Q 8 -46 24 -32 Q 42 -32 40 -14 Q 52 -10 46 0 Z" fill="#ffffff"/></g>
-  <g transform="translate(320 170) scale(.8)"><path d="M -40 0 Q -44 -16 -28 -18 Q -24 -36 -4 -32 Q 8 -46 24 -32 Q 42 -32 40 -14 Q 52 -10 46 0 Z" fill="#ffffff"/></g>
-  <path d="M 0 360 L 50 290 L 92 320 L 150 226 L 214 310 L 262 262 L 312 318 L 366 214 L ${W} 270 V 480 H 0 Z" fill="#c6d8ea"/>
-  <path d="M 150 226 L 214 310 L 196 310 L 160 250 Z M 366 214 L ${W} 270 L ${W} 290 L 380 236 Z M 262 262 L 312 318 L 296 318 Z" fill="#b2c9df"/>
-  <path d="M 150 226 L 170 252 L 160 248 L 150 258 L 140 246 L 132 254 Z M 366 214 L 386 240 L 374 236 L 364 246 L 354 234 L 346 242 Z M 50 290 L 62 306 L 52 302 L 44 308 L 38 302 Z M 262 262 L 276 280 L 266 276 L 258 282 L 250 274 Z" fill="#f4f8fc"/>
-  <path d="M 0 420 L 70 352 L 130 396 L 198 336 L 270 404 L 338 350 L ${W} 398 V 500 H 0 Z" fill="#a6bfd8"/>
-  <path d="M 198 336 L 270 404 L 240 404 Z M 338 350 L ${W} 398 L 380 398 Z M 70 352 L 130 396 L 104 396 Z" fill="#93afcb"/>
-  <path d="M 0 462 Q 110 436 206 452 T ${W} 446 V ${H} H 0 Z" fill="url(#ma-mead)"/>
-  <ellipse cx="206" cy="680" rx="210" ry="90" fill="#d2eeae" opacity=".6"/>
-  ${mpine(28, 520, 1.6)}${mpine(70, 500, 1.3)}${mpine(388, 512, 1.6)}${mpine(352, 496, 1.25)}${mpine(16, 610, 1.8)}${mpine(398, 640, 1.8)}
-  ${rocks ? `${rock(70, 790, 1.5)}${rock(352, 778, 1.2)}${rock(300, 520, 0.9)}${rock(118, 540, 0.8)}` : ''}
-  ${flowers ? `${edelweiss(60, 700)}${edelweiss(150, 740)}${edelweiss(360, 690)}${edelweiss(270, 760)}${edelweiss(386, 800, 1.4)}${edelweiss(30, 820, 1.4)}` : ''}
-  ${grass(110, 600, 1.4, '#7fae5c')}${grass(310, 610, 1.4, '#7fae5c')}${grass(240, 540, 1.2, '#7fae5c')}${grass(170, 520, 1.2, '#7fae5c')}`;
+function mountainBackground(_opts = {}) {
+  return decor('montagne');
 }
 
 // ---------- Nuages ----------
@@ -491,42 +425,16 @@ function skyCloud(x, y, s, shade = '#c2dbf2') {
     <path d="M -20 -26 Q -12 -32 -4 -30" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none"/>
   </g>`;
 }
-function cloudsBackground({ skip = [] } = {}) {
-  const cl = [[330, 120, 1.2], [120, 300, 0.9], [370, 360, 0.75], [40, 560, 1.0], [372, 620, 1.1], [250, 220, 0.6]].filter((_, i) => !skip.includes(i));
-  return `
-  <defs>
-    <linearGradient id="nu-sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#a7d5f5"/><stop offset=".6" stop-color="#cbe8fb"/><stop offset="1" stop-color="#fff3e6"/>
-    </linearGradient>
-  </defs>
-  <rect width="${W}" height="${H}" fill="url(#nu-sky)"/>
-  <circle cx="72" cy="128" r="62" fill="#ffffff" opacity=".35"/><circle cx="72" cy="128" r="40" fill="#ffe68a"/>
-  ${cl.map(([x, y, s]) => skyCloud(x, y, s)).join('')}`;
+function cloudsBackground(_opts = {}) {
+  return decor('nuages');
 }
 /** Mer de nuages pleine du bas (devant les acteurs). */
 function seaOfClouds() {
-  const back = [[-6, 784, 40], [52, 770, 46], [118, 780, 38], [176, 764, 50], [240, 778, 40], [300, 766, 48], [366, 776, 44], [420, 768, 40]];
-  const front = [[10, 820, 46], [82, 806, 52], [156, 818, 44], [224, 804, 56], [298, 816, 46], [362, 806, 52], [424, 818, 44]];
-  const puffs = (list, fill) => list.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`).join('');
-  return `
-    ${puffs(back, '#e4eefa')}<rect x="-10" y="780" width="${W + 20}" height="${H - 780}" fill="#e4eefa"/>
-    ${puffs(front, '#ffffff')}<rect x="-10" y="818" width="${W + 20}" height="${H - 818}" fill="#ffffff"/>
-    ${front.map(([x, y, r]) => `<path d="M ${x - r * 0.55} ${y - r * 0.55} Q ${x - r * 0.2} ${y - r * 0.85} ${x + r * 0.15} ${y - r * 0.82}" stroke="#ffffff" stroke-width="4" stroke-linecap="round" fill="none"/>`).join('')}
-    <path d="M -10 872 Q 60 862 120 874 Q 200 886 280 872 Q 350 862 430 876" stroke="#e3edf8" stroke-width="5" stroke-linecap="round" fill="none"/>`;
+  return decor('nuages-devant');
 }
 /** Nuage-plateforme bien dodu (dessus plat-ish en y = 0, centré en x), largeur w. */
-function platformCloud(w, { shade = '#c6dbf3' } = {}) {
-  const a = w / 2;
-  const bumps = [[-0.72, 0.36], [-0.36, 0.5], [0.05, 0.56], [0.42, 0.48], [0.74, 0.34]]
-    .map(([fx, fr]) => `<circle cx="${r2(fx * a)}" cy="${r2(-fr * a * 0.32 + a * 0.18)}" r="${r2(fr * a * 0.52)}" fill="#ffffff"/>`)
-    .join('');
-  return `<g>
-    <ellipse cx="0" cy="${r2(a * 0.32)}" rx="${r2(a * 0.95)}" ry="${r2(a * 0.2)}" fill="${shade}"/>
-    ${bumps}
-    <rect x="${r2(-a * 0.9)}" y="${r2(a * 0.06)}" width="${r2(a * 1.8)}" height="${r2(a * 0.26)}" rx="${r2(a * 0.13)}" fill="#ffffff"/>
-    <path d="M ${r2(-a * 0.86)} ${r2(a * 0.3)} Q 0 ${r2(a * 0.42)} ${r2(a * 0.86)} ${r2(a * 0.3)}" stroke="${shade}" stroke-width="${r2(a * 0.07)}" stroke-linecap="round" fill="none"/>
-    <path d="M ${r2(-a * 0.5)} ${r2(-a * 0.12)} Q ${r2(-a * 0.38)} ${r2(-a * 0.22)} ${r2(-a * 0.22)} ${r2(-a * 0.2)}" stroke="#ffffff" stroke-width="4" stroke-linecap="round" fill="none"/>
-  </g>`;
+function platformCloud(w, _opts = {}) {
+  return sprite('nuage', 0, w * 0.06, w * 1.08);
 }
 
 /** Le bouton « continuer » est un vrai bouton Preact (ReadingEnd), posé sur la scène : rien à dessiner ici. */
@@ -537,7 +445,7 @@ const checkButtonCss = () => '';
 const actorsCss = () => '';
 
 export {
-  T, W, H, SETTLE, anim, arc, arcStart, land, lin, sparkle, sparkleAnim, SPARK, puff, puffAnim, happyCss, blinkCss,
+  sprite,  T, W, H, SETTLE, anim, arc, arcStart, land, lin, sparkle, sparkleAnim, SPARK, puff, puffAnim, happyCss, blinkCss,
   objSlot, squirrel, SQ, pine, roundTree, flower, grass, bush, hollowTree, forestBackground, treeCrownCss,
   wave, cloud, seaBackground, seaBeach, splash, splashCss, SEA_TOP, rock, bigRock, edelweiss, mpine, mountainBackground,
   skyCloud, cloudsBackground, seaOfClouds, platformCloud, checkButton, checkButtonCss, actorsCss, r2, HW0, HH0,

@@ -84,11 +84,7 @@ function rabbitLeap() {
 function bigBush() {
   return `<g transform="translate(${BUSH[0]} ${BUSH[1]}) scale(.82)"><g class="la-bush">
     <ellipse cx="0" cy="4" rx="80" ry="12" fill="#28401a" opacity=".18"/>
-    <circle cx="-48" cy="-26" r="34" fill="#58a646"/><circle cx="46" cy="-28" r="36" fill="#4f9a3f"/>
-    <circle cx="-8" cy="-56" r="44" fill="#67b853"/><circle cx="34" cy="-64" r="28" fill="#5fae4c"/>
-    <rect x="-80" y="-30" width="164" height="32" rx="16" fill="#58a646"/>
-    <circle cx="-22" cy="-76" r="12" fill="#86cc6a"/><circle cx="-56" cy="-40" r="8" fill="#86cc6a"/>
-    <circle cx="16" cy="-46" r="5.5" fill="#e63946"/><circle cx="-30" cy="-26" r="5.5" fill="#e63946"/><circle cx="52" cy="-30" r="5.5" fill="#e63946"/><circle cx="-60" cy="-14" r="5" fill="#e63946"/>
+    ${L.sprite('buisson', 0, -44, 176)}
   </g></g>`;
 }
 
