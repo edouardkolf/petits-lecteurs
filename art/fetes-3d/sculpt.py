@@ -60,9 +60,18 @@ class Corps:
             o,a,L=p['serie']; d=(v-np.array(o))@(np.array(a)/np.linalg.norm(a)); X=[x for _,x in L]
             for i,(n_,x) in enumerate(L): e=np.zeros(len(L)); e[i]=1; q=np.interp(d,X,e); S[:,noms.index(n_)]+=H[:,j]*q
         ix=np.argsort(-S,1)[:,:4]; w4=np.take_along_axis(S,ix,1); w4/=w4.sum(1,keepdims=True)
-        return dict(v=v,f=f,n=n,c=np.clip(C,0,1),ao=ao,ix=ix,w=w4)
+        return dict(v=v,f=f,n=n,c=np.clip(C,0,1),ao=ao,ix=ix,w=w4,noms=noms)
+def bruit(v,f,s=0):
+    """Bruit doux à trois composantes, pour les mèches."""
+    r=np.random.default_rng(s); o=np.zeros_like(v)
+    for k in range(3):
+        for _ in range(5): d=r.normal(size=3); d/=np.linalg.norm(d); o[:,k]+=np.sin(v@d*f*r.uniform(.6,1.5)+r.uniform(0,6.28))
+    return o/5**.5
+def peigne(M,longueur,sens,meche=.35,f=7):
+    """Longueur du poil et sens de coiffage, couchés sur la peau."""
+    n=M['n']; d=sens+bruit(M['v'],f)*meche; d=d-n*(d*n).sum(1,keepdims=True); d/=np.maximum(np.linalg.norm(d,axis=1,keepdims=True),1e-6); M['poil']=(longueur*(1+.16*bruit(M['v'],f*1.7,3)[:,0]),d); return M
 def b64(a): return base64.b64encode(a.tobytes()).decode()
 def ecrit(chemin,corps,M,extra=None):
     v=M['v']; lo,hi=v.min(0),v.max(0); q=np.round((v-lo)/(hi-lo)*65535).astype('<u2'); srgb=lambda c:np.where(c<=.0031308,c*12.92,1.055*c**(1/2.4)-.055)
-    J=dict(os=corps.os,lo=lo.tolist(),hi=hi.tolist(),n=len(v),v=b64(q),f=b64(M['f'].astype('<u2' if len(v)<65536 else '<u4')),nm=b64(np.round(M['n']*127).astype('i1')),c=b64(np.round(srgb(M['c'])*255).astype('u1')),ao=b64(np.round(M['ao']*255).astype('u1')),ix=b64(M['ix'].astype('u1')),w=b64(np.round(M['w']*255).astype('u1')),**(extra or {}))
+    J=dict(os=corps.os,lo=lo.tolist(),hi=hi.tolist(),n=len(v),v=b64(q),f=b64(M['f'].astype('<u2' if len(v)<65536 else '<u4')),nm=b64(np.round(M['n']*127).astype('i1')),c=b64(np.round(srgb(M['c'])*255).astype('u1')),ao=b64(np.round(M['ao']*255).astype('u1')),ix=b64(M['ix'].astype('u1')),**({} if 'poil' not in M else dict(lp=b64(np.round(np.clip(M['poil'][0]/.2,0,1)*255).astype('u1')),cp=b64(np.round(M['poil'][1]*127).astype('i1')))),w=b64(np.round(M['w']*255).astype('u1')),**(extra or {}))
     json.dump(J,open(chemin,'w')); print(chemin,len(v),'sommets',len(M['f']),'triangles',len(json.dumps(J))//1024,'Ko')

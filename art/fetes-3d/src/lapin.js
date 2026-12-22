@@ -1,6 +1,6 @@
 // Forêt · lapin. La lettre tombe du ciel et rebondit ; deux oreilles pointent derrière ; le lapin bondit par-dessus en salto,
 // la lettre s'envole, il la rattrape sur sa tête, la cale entre ses oreilles et danse.
-import { T, plateau, lettre, confettis, bouffee, eclats, brillant, u, sortie, entree, ressort, cle, lerp, clamp } from './moteur.js';
+import { T, hasard, plateau, lettre, confettis, bouffee, eclats, brillant, u, sortie, entree, ressort, cle, lerp, clamp } from './moteur.js';
 import { corps, oeil } from './corps.js';
 import J from '../lapin.json'; import POLICE from '../lettres.json'; import fond from '../foret.webp'; import devant from '../foret-devant.webp';
 export const DUREE = 4.4;
@@ -9,7 +9,7 @@ export function scene(canvas, texte = 'M') {
   const P = plateau(canvas, { fond, devant }); const { S, C } = P;
   const Le = lettre(texte, POLICE); S.add(Le.g); const B = corps(J); const { os, monde } = B; const lapin = new T.Group(); const pivot = new T.Group(); lapin.add(pivot); B.mesh.position.y = -0.85; pivot.add(B.mesh); S.add(lapin);
   const yt = monde.tete; const Y = [];
-  for (const s of [-1, 1]) { const o = oeil(0.114); o.g.position.set(s * 0.205 - yt[0], 1.480 - yt[1], 0.492 - yt[2]); o.g.rotation.set(-0.06, s * 0.33, 0); os.tete.add(o.g); Y.push(o); }
+  for (const s of [-1, 1]) { const o = oeil(0.132, { cote: s, peau: '#e9c79c' }); o.g.position.set(s * 0.207 - yt[0], 1.480 - yt[1], 0.468 - yt[2]); o.g.rotation.set(-0.06, s * 0.33, 0); os.tete.add(o.g); Y.push(o); }
   const nez = new T.Mesh(new T.SphereGeometry(0.058, 24, 16), brillant('#f0788a', { roughness: 0.3 })); nez.scale.set(1.2, 0.8, 0.8); nez.position.set(0, 1.375 - yt[1], 0.600 - yt[2]); nez.castShadow = true; os.tete.add(nez);
   const dent = new T.Mesh(new T.CapsuleGeometry(0.018, 0.02, 4, 10), new T.MeshStandardMaterial({ color: '#ffffff', roughness: 0.35 })); for (const s of [-1, 1]) { const d = dent.clone(); d.position.set(s * 0.019, 1.262 - yt[1], 0.575 - yt[2]); os.tete.add(d); }
   const t1 = P.tache(); const t2 = P.tache(); const conf = confettis(S); const b1 = bouffee(S); const b2 = bouffee(S); const b3 = bouffee(S); const ec = eclats(S);
@@ -49,10 +49,12 @@ export function scene(canvas, texte = 'M') {
       os['ja' + n].rotation.x = -0.9 * tuck; os['pi' + n].rotation.x = 0.7 * tuck + danse * Math.max(0, Math.sin(ph / 2) * s) * -0.25; }
     os.queue.rotation.set(0, Math.sin(t * 22) * 0.25 * danse, 0);
     // yeux : clignements, surprise, joie
-    const cl = [1.84, 2.02].reduce((m, c) => Math.min(m, Math.abs(T0 - c) < 0.07 ? Math.abs(T0 - c) / 0.07 : 1), 1); const joie = (t > 3.12 && t < 4.6) || (t > 4.6 && ((t - 4.6) % 3.4) > 1.9) ? 1 : 0; Y.forEach((o) => { o.pose(cl, joie); o.globe.position.set(regard * 0.012, leve ? 0.012 : 0, 0); const g = 1 + 0.10 * u(t, 1.1, 1.2) * (1 - u(t, 1.6, 1.8)); o.g.scale.setScalar(g); });
+    const cl = [1.84, 2.02].reduce((m, c) => Math.min(m, Math.abs(T0 - c) < 0.07 ? Math.abs(T0 - c) / 0.07 : 1), 1); const joie = (t > 3.12 && t < 4.6) || (t > 4.6 && ((t - 4.6) % 3.4) > 1.9) ? 1 : 0; const sac = Math.floor(T0 * 1.6); const vie = t > 4.6 ? (hasard(sac) - 0.5) * 0.10 : 0; const rx = cle(T0, [[1.15, 0.0], [1.30, 0.16], [1.42, -0.16], [1.60, -0.18], [1.74, -0.18], [1.80, 0.0]]) + vie; const ry = cle(t, [[1.4, 0], [2.46, 0], [2.6, 0.17], [3.02, 0.17], [3.1, 0.02]]) + cle(T0, [[1.5, 0], [1.6, -0.06], [1.74, -0.06], [1.8, 0.02]]); const pup = 0.62 + 0.10 * u(T0, 1.74, 1.9) * (1 - u(T0, 2.3, 2.6)) + 0.08 * u(t, 3.0, 3.1);
+    Y.forEach((o) => { o.pose(cl, joie, rx, ry, pup); const g = 1 + 0.10 * u(t, 1.1, 1.2) * (1 - u(t, 1.6, 1.8)); o.g.scale.setScalar(g); });
     // oreilles
     const serre = u(t, 3.08, 3.22); const evase = cle(t, [[2.5, 0], [2.75, 0.62], [3.05, 0.62], [3.2, 0]]); const large = Le.l * 0.5;
     for (const [s, n] of [[-1, 'G'], [1, 'D']]) { const k = sim.a; const lat = lerp(0, clamp((large - 0.10) * 1.15, 0.1, 1.0), serre); os['or1' + n].rotation.set(k * 0.5 - 0.26 * serre, 0, -s * (evase * 0.7 + lat * 0.62) + sim.b * 0.35); os['or2' + n].rotation.set(k * 0.6, 0, -s * (evase * 0.3 - lat * 0.25) + sim.b * 0.4); os['or3' + n].rotation.set(k * 0.7, 0, s * lat * 0.45 + sim.b * 0.5 + (n === 'D' && t < 1.5 ? 0.5 * u(t, 1.14, 1.2) * (1 - u(t, 1.34, 1.42)) : 0)); }
+    const dt = 0.02; const c0 = corpsA(t - dt); const c1 = corpsA(t + dt); B.poil?.elan.value.set(clamp(-(c1[0] - c0[0]) / (2 * dt) * 0.08, -0.35, 0.35) + Math.sin(T0 * 1.7) * 0.05, clamp(-(c1[1] - c0[1]) / (2 * dt) * 0.07, -0.4, 0.4) * Math.cos(pivot.rotation.x), Math.sin(T0 * 1.3 + 1) * 0.04);
     lapin.visible = t > 0.95; lapin.updateMatrixWorld(true);
     os.tete.getWorldPosition(v); v.set(0, HT - yt[1] - 0.02, 0.10).applyMatrix4(os.tete.matrixWorld); const l = lettreA(t, [v.x, v.y - 0.02, v.z, -roule * 1.2 + os.tete.rotation.z]);
     Le.g.position.set(l[0], l[1], l[2]); Le.g.rotation.set(l[3], l[4] + 0, l[5]); Le.g.scale.set(1 - l[6] * 0.5, 1 + l[6], 1 - l[6] * 0.5);
@@ -68,5 +70,5 @@ export function scene(canvas, texte = 'M') {
     if (t < sim.t) sim = { t: -1 / 60, a: 0, va: 0, b: 0, vb: 0 };
     while (sim.t + 1 / 120 <= t) { const h = 1 / 120; sim.t += h; const f = (s) => { const [x, y] = corpsA(s); return [x, y]; }; const p0 = f(sim.t - 0.016); const p1 = f(sim.t); const p2 = f(sim.t + 0.016); const ay = clamp((p2[1] - 2 * p1[1] + p0[1]) / 0.000256, -60, 60); const vy = (p2[1] - p0[1]) / 0.032; const vx = (p2[0] - p0[0]) / 0.032; const but = clamp(-vy * 0.11, -0.75, 0.75); sim.va += ((but - sim.a) * 190 - sim.va * 13 - ay * 0.10) * h; sim.a = clamp(sim.a + sim.va * h, -1.1, 1.1); sim.vb += ((clamp(vx * 0.5, -0.5, 0.5) - sim.b) * 150 - sim.vb * 9) * h; sim.b += sim.vb * h; }
   }
-  return { ...P, aller(t) { avance(t); pose(t); P.rendu(); }, DUREE };
+  return { ...P, qualite: (q) => B.poil?.qualite(q), aller(t) { avance(t); pose(t); P.rendu(); }, DUREE };
 }

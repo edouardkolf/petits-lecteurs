@@ -30,24 +30,85 @@ export function corps(J, matiere = pate()) {
   const c8 = new Uint8Array(bin(J.c)); const c = new Float32Array(c8.length); for (let i = 0; i < c.length; i += 1) c[i] = (c8[i] / 255) ** 2.2;
   g.setAttribute('color', new T.BufferAttribute(c, 3)); g.setAttribute('occ', new T.BufferAttribute(new Uint8Array(bin(J.ao)), 1, true));
   g.setAttribute('skinIndex', new T.BufferAttribute(new Uint8Array(bin(J.ix)), 4)); g.setAttribute('skinWeight', new T.BufferAttribute(new Uint8Array(bin(J.w)), 4, true));
+  if (J.lp) { g.setAttribute('lp', new T.BufferAttribute(new Uint8Array(bin(J.lp)), 1, true)); g.setAttribute('cp', new T.BufferAttribute(new Int8Array(bin(J.cp)), 3, true)); }
   g.setIndex(new T.BufferAttribute(new Uint16Array(bin(J.f)), 1));
   const os = {}; const liste = []; const monde = {};
   for (const [nom, pos, parent] of J.os) { const b = new T.Bone(); b.name = nom; monde[nom] = pos; const o = parent ? monde[parent] : [0, 0, 0]; b.position.set(pos[0] - o[0], pos[1] - o[1], pos[2] - o[2]); b.userData.repos = b.position.clone(); (parent ? os[parent] : null)?.add(b); os[nom] = b; liste.push(b); }
   const mesh = new T.SkinnedMesh(g, matiere); liste.filter((b) => !b.parent).forEach((b) => mesh.add(b)); mesh.updateMatrixWorld(true); mesh.bind(new T.Skeleton(liste)); mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false;
-  return { mesh, os, monde };
+  const poil = J.lp ? pelage(mesh) : null; return { mesh, os, monde, poil };
+}
+/** Texture 3D qui se répète : distance au poil le plus proche, et un tirage au sort propre à chaque poil. */
+function brins(C = 8, N = 64) {
+  const P = []; let g = 7; const h = () => { g = (g * 16807) % 2147483647; return g / 2147483647; }; for (let i = 0; i < C * C * C; i += 1) P.push([h(), h(), h(), h()]);
+  const D = new Uint8Array(N * N * N * 2); const k = C / N; const m = (a) => ((a % C) + C) % C; let o = 0;
+  for (let z = 0; z < N; z += 1) for (let y = 0; y < N; y += 1) for (let x = 0; x < N; x += 1) { const px = (x + 0.5) * k; const py = (y + 0.5) * k; const pz = (z + 0.5) * k; const cx = Math.floor(px); const cy = Math.floor(py); const cz = Math.floor(pz); let b = 9; let id = 0;
+    for (let i = -1; i < 2; i += 1) for (let j = -1; j < 2; j += 1) for (let l = -1; l < 2; l += 1) { const q = P[m(cx + i) + C * (m(cy + j) + C * m(cz + l))]; const dx = cx + i + q[0] - px; const dy = cy + j + q[1] - py; const dz = cz + l + q[2] - pz; const d = dx * dx + dy * dy + dz * dz; if (d < b) { b = d; id = q[3]; } }
+    D[o] = Math.min(255, Math.sqrt(b) * 255); D[o + 1] = id * 255; o += 2; }
+  const t = new T.Data3DTexture(D, N, N, N); t.format = T.RGFormat; t.type = T.UnsignedByteType; t.wrapS = t.wrapT = t.wrapR = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.unpackAlignment = 1; t.needsUpdate = true; return { t, C };
+}
+let BR = null;
+/** Pelage : des coques fines empilées sur la peau ; chaque poil s'affine vers la pointe et se couche dans le sens du peigne. */
+export function pelage(mesh, { coques = 22, densite = 84 } = {}) {
+  BR ??= brins(); const elan = { value: new T.Vector3() }; const leger = { value: 0 }; const L = [];
+  for (let i = coques; i >= 1; i -= 1) {
+    const h = { value: i / coques }; const m = new T.MeshLambertMaterial({ vertexColors: true, alphaToCoverage: true });
+    m.onBeforeCompile = (s) => {
+      Object.assign(s.uniforms, { h, elan, leger, br: { value: BR.t } });
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float occ, lp; attribute vec3 cp; uniform float h; uniform vec3 elan; varying float vOcc, vL; varying vec3 vRepos, vFil;')
+        .replace('#include <begin_vertex>', `#include <begin_vertex>
+          vOcc = occ; vRepos = position; vL = lp; float lg = lp * 0.2; vec3 pe = normalize(cp + 1e-4); vec3 no = normal; vec3 e = elan - no * dot(elan, no);
+          transformed += no * lg * (h * (1.0 - 0.30 * h)) + (pe * 0.78 + e) * lg * h * h; vFil = normalize(normalMatrix * (objectNormal * (1.0 - 0.6 * h) + (pe * 1.5 + e) * h));`);
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nprecision highp sampler3D; uniform sampler3D br; uniform float h, leger; varying float vOcc, vL; varying vec3 vRepos, vFil;')
+        .replace('#include <color_fragment>', `#include <color_fragment>
+          vec2 b = texture(br, vRepos * ${(densite / BR.C).toFixed(3)}).rg; float haut = 0.50 + 0.50 * b.g; float loin = clamp(fwidth(vRepos.x) + fwidth(vRepos.y) + fwidth(vRepos.z), 0.0, 1.0) * 84.0; float flou = smoothstep(0.35, 1.1, loin); float ep = (0.66 + 0.26 * leger + 0.12 * flou) * (1.0 - pow(h / haut, 1.9)) * smoothstep(0.04, 0.17, vL); float a = ep - b.r; float fw = max(fwidth(b.r) * 0.75, 0.02);
+          if (h > haut || a < -fw || vL < 0.05) discard; diffuseColor.a = clamp(a / fw * 0.5 + 0.5, 0.0, 1.0);
+          float ton = mix(0.66, 1.12, smoothstep(0.0, 0.8, h)); ton = mix(ton, 1.03, clamp(0.62 * leger + 0.62 * flou, 0.0, 0.92)); diffuseColor.rgb *= ton * (0.93 + 0.14 * b.g); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.10, 1.03, 0.94) + 0.02, h * h);`)
+        .replace('#include <aomap_fragment>', `
+          vec3 N = normalize(normal); vec3 V = normalize(vViewPosition); vec3 up = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz);
+          vec3 amb = mix(vec3(0.50, 0.43, 0.30), vec3(0.80, 0.80, 0.80), 0.5 + 0.5 * dot(N, up)); vec3 ombre = mix(vec3(0.50, 0.32, 0.25), vec3(1.0), vOcc);
+          reflectedLight.indirectDiffuse = amb * 0.62 * diffuseColor.rgb * ombre * mix(mix(0.66, 1.0, h), 0.95, clamp(0.6 * leger + 0.6 * flou, 0.0, 1.0)) * vec3(1.10, 1.01, 0.92); reflectedLight.directDiffuse *= 0.74 * ombre;
+          #if NUM_DIR_LIGHTS > 0
+          vec3 F = normalize(vFil); vec3 H = normalize(directionalLights[0].direction + V); float cs = dot(F, H); float lu = pow(max(0.0, 1.0 - cs * cs), 13.0) * 0.030 * h * vOcc; reflectedLight.directDiffuse += directionalLights[0].color * lu * mix(vec3(1.0), diffuseColor.rgb, 0.5);
+          float bord = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 2.6); reflectedLight.directDiffuse += (vec3(1.0, 0.88, 0.68) * 0.42 * max(0.0, 0.55 + 0.45 * dot(N, directionalLights[1].direction)) + 0.04) * bord * h * diffuseColor.rgb * vOcc;
+          #endif`);
+    };
+    m.customProgramCacheKey = () => `poil${densite}`; const c = mesh.isSkinnedMesh ? new T.SkinnedMesh(mesh.geometry, m) : new T.Mesh(mesh.geometry, m); if (mesh.isSkinnedMesh) c.bind(mesh.skeleton, mesh.bindMatrix); c.receiveShadow = true; c.castShadow = false; c.frustumCulled = false; c.renderOrder = 0; mesh.add(c); L.push(c);
+  }
+  return { elan, coques: L, /** qualite de 0 à 1 : nombre de coques dessinées */ qualite(q) { const p = q > 0.8 ? 0 : q > 0.3 ? 1 : 2; leger.value = p / 2; mesh.material.color?.setScalar([1.12, 1.2, 1.4][p]); L.forEach((c, i) => { c.visible = p === 0 || (p === 1 ? i % 3 !== 1 : i % 2 === 0); }); } };
 }
 const brillant = (c, o = {}) => new T.MeshPhysicalMaterial({ color: c, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05, ...o });
-/** Œil vivant : globe sombre brillant, iris, reflets posés, paupière qui se ferme, arc du sourire. */
-export function oeil(r, { iris = '#5a3418', peau = '#d9a878' } = {}) {
-  const g = new T.Group(); const globe = new T.Group(); g.add(globe);
-  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#170d09'; x.fillRect(0, 0, 256, 256);
-  const d = x.createRadialGradient(128, 150, 20, 128, 138, 96); d.addColorStop(0, '#c98a4a'); d.addColorStop(0.45, iris); d.addColorStop(0.92, '#2a150b'); d.addColorStop(1, '#170d09'); x.fillStyle = d; x.beginPath(); x.arc(128, 138, 96, 0, 7); x.fill(); x.fillStyle = '#0a0504'; x.beginPath(); x.arc(128, 126, 56, 0, 7); x.fill();
-  const tx = new T.CanvasTexture(c); tx.colorSpace = T.SRGBColorSpace; const geo = new T.SphereGeometry(r, 36, 28); const po = geo.attributes.position; const uv = geo.attributes.uv; for (let k = 0; k < po.count; k += 1) uv.setXY(k, 0.5 + po.getX(k) / (2.1 * r), 0.5 + po.getY(k) / (2.1 * r));
-  const e = new T.Mesh(geo, brillant('#ffffff', { map: tx })); e.scale.set(1, 1.18, 0.6); globe.add(e);
-  const blanc = new T.MeshBasicMaterial({ color: '#ffffff', toneMapped: false });
-  const h1 = new T.Mesh(new T.SphereGeometry(r * 0.27, 16, 12), blanc); h1.position.set(-r * 0.34, r * 0.46, r * 0.55); h1.scale.z = 0.4; globe.add(h1);
-  const h2 = new T.Mesh(new T.SphereGeometry(r * 0.12, 12, 10), blanc); h2.position.set(r * 0.36, -r * 0.4, r * 0.58); h2.scale.z = 0.4; globe.add(h2);
-  const arc = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([-1, -0.55, 0, 0.55, 1].map((x) => new T.Vector3(x * r * 0.95, r * (0.42 - 0.75 * x * x), r * (0.42 - 0.18 * x * x)))), 24, r * 0.14, 10), new T.MeshStandardMaterial({ color: '#2a1710', roughness: 0.5 })); arc.visible = false; g.add(arc);
-  return { g, globe, /** o : 1 ouvert, 0 fermé ; joie : yeux en arc */ pose(o, joie = 0) { arc.visible = joie > 0.5; globe.visible = !arc.visible; globe.scale.set(1 + (1 - o) * 0.08, Math.max(0.08, o), 1); } };
+/** Œil vivant : cornée brillante, iris en fibres vu à travers elle, pupille, blanc de l'œil, paupières à cils, regard mobile. */
+export function oeil(r, { iris = ['#c8752f', '#5a2a12', '#170906'], peau = '#c9945f', poil = '#fff2e2', cote = 1 } = {}) {
+  const g = new T.Group(); const globe = new T.Group(); g.add(globe); const u = { regard: { value: new T.Vector2() }, pupille: { value: 0.50 }, i0: { value: new T.Color(iris[0]) }, i1: { value: new T.Color(iris[1]) }, i2: { value: new T.Color(iris[2]) }, cote: { value: cote } };
+  const m = new T.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 0.9 });
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vO, vV;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvO = position / ${r.toFixed(4)}; vV = (inverse(modelViewMatrix) * vec4(0.,0.,0.,1.)).xyz / ${r.toFixed(4)} - vO;`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 vO, vV; uniform vec2 regard; uniform float pupille, cote; uniform vec3 i0, i1, i2; float brille;
+      float h1(float n){ return fract(sin(n * 91.7) * 4375.85); } float n1(float x){ float i = floor(x), f = fract(x); f = f*f*(3.-2.*f); return mix(h1(i), h1(i+1.), f); }`)
+      .replace('#include <color_fragment>', `
+        vec3 v = normalize(vV); vec3 rf = refract(-v, normalize(vO), 0.72); vec2 p = vO.xy + rf.xy / max(-rf.z, 0.35) * 0.20; vec2 q = (p - regard) / vec2(0.93, 0.95); float d = length(q); float an = atan(q.y, q.x);
+        float fi = n1(an * 26. + 40.) * .5 + n1(an * 61. + 90.) * .3 + n1(an * 11. + d * 5.) * .35; float bas = smoothstep(0.75, -0.85, q.y);
+        vec3 ir = mix(i1, i0, clamp((0.18 + 0.95 * bas) * (0.55 + 0.75 * fi) * smoothstep(1.0, 0.55, d) * 1.15, 0., 1.)); ir = mix(ir, i2, smoothstep(0.70, 1.0, d)); ir += i0 * 0.55 * exp(-pow((d - pupille - 0.10) / 0.09, 2.)) * bas * fi;
+        ir = mix(vec3(0.006, 0.004, 0.004), ir, smoothstep(pupille - 0.035, pupille + 0.045, d + 0.02 * fi));
+        vec3 bl = mix(vec3(0.93, 0.90, 0.87), vec3(0.62, 0.42, 0.36), smoothstep(0.86, 1.10, length(vO.xy))); vec3 co = mix(ir, bl, smoothstep(0.985, 1.045, d));
+        co *= mix(1.0, 0.45, smoothstep(0.25, 1.0, vO.y)); diffuseColor.rgb = co;
+        vec2 f = (vO.xy - vec2(-0.27, 0.40) - regard * 0.35) / vec2(1.0, 1.12); float fen = 1. - smoothstep(0.215, 0.255, length(f)); float pt = 1. - smoothstep(0.085, 0.125, length(vO.xy - vec2(0.32, -0.34) - regard * 0.35)); float arc = smoothstep(0.10, 0.0, abs(length(vO.xy) - 0.78)) * smoothstep(-0.25, -0.75, vO.y) * 0.16; brille = max(fen, pt * 0.75) + arc;`)
+      .replace('#include <opaque_fragment>', 'outgoingLight = mix(outgoingLight, vec3(1.15), clamp(brille, 0., 1.));\n#include <opaque_fragment>');
+  };
+  m.customProgramCacheKey = () => 'oeil'; const e = new T.Mesh(new T.SphereGeometry(r, 40, 30), m); e.scale.set(1, 1.16, 0.66); e.receiveShadow = true; globe.add(e);
+  // Paupières : deux calottes qui pivotent ; un trait de cils borde celle du haut.
+  const peauM = new T.MeshStandardMaterial({ color: peau, roughness: 0.85, side: T.DoubleSide }); const cilM = new T.MeshStandardMaterial({ color: '#2a1610', roughness: 0.55 }); const R1 = r * 1.02;
+  const calotte = () => new T.SphereGeometry(R1, 36, 14, 0, Math.PI * 2, 0, Math.PI / 2); const boite = new T.Group(); boite.scale.set(1, 1.16, 0.70); globe.add(boite);
+  const haut = new T.Group(); haut.add(new T.Mesh(calotte(), peauM)); const bord = new T.Mesh(new T.TorusGeometry(R1, r * 0.055, 8, 40, Math.PI), cilM); bord.rotation.x = Math.PI / 2; haut.add(bord);
+  const bas = new T.Group(); const cb = new T.Mesh(calotte(), peauM); cb.rotation.x = Math.PI; bas.add(cb); haut.rotation.z = -cote * 0.24; boite.add(haut, bas);
+  const pg = new T.SphereGeometry(r, 26, 18); pg.scale(0.99, 1.13, 0.50); pg.computeVertexNormals(); const N = pg.attributes.position.count; const lp = new Uint8Array(N).fill(100); const cp = new Int8Array(N * 3); const co = new Float32Array(N * 3); const oc = new Float32Array(N).fill(1); const cl = new T.Color(poil);
+  for (let i = 0; i < N; i += 1) { const x = pg.attributes.position.getX(i); const y = pg.attributes.position.getY(i); const l = Math.hypot(x, y) + 1e-4; cp.set([(x / l) * 90, (y / l) * 90 * (y > 0 ? 1 : 1), 0], i * 3); co.set([cl.r, cl.g, cl.b], i * 3); oc[i] = 1; }
+  pg.setAttribute('lp', new T.BufferAttribute(lp, 1, true)); pg.setAttribute('cp', new T.BufferAttribute(cp, 3, true)); pg.setAttribute('color', new T.BufferAttribute(co, 3)); pg.setAttribute('occ', new T.BufferAttribute(oc, 1));
+  const close = new T.Mesh(pg, new T.MeshLambertMaterial({ color: poil })); pelage(close, { coques: 14 }); close.visible = false; g.add(close);
+  const arc = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([-1, -0.55, 0, 0.55, 1].map((x) => new T.Vector3(x * r * 0.98, r * (0.42 - 0.78 * x * x), r * (0.88 - 0.24 * x * x)))), 28, r * 0.13, 10), cilM); arc.visible = false; g.add(arc);
+  return { g, globe, u, /** o : 1 ouvert, 0 fermé ; joie : yeux en arc ; rx, ry : direction du regard ; pup : taille de pupille */
+    pose(o, joie = 0, rx = 0, ry = 0, pup = 0.62) { const j = joie > 0.5; arc.visible = j; globe.visible = !j; close.visible = j; haut.rotation.x = lerpA(0.12, -1.08, o); bas.rotation.x = lerpA(-0.02, 1.25, o); u.regard.value.set(rx, ry); u.pupille.value = pup; } };
 }
+const lerpA = (a, b, t) => a + (b - a) * t;
 export { brillant };

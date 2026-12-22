@@ -25,11 +25,20 @@ def lapin():
     b.add(ell((0,.44,-.46),(.18,.17,.17)),B,'queue',.05)
     for i in range(9):
         a=i/9*6.283; b.add(ell((.11*np.cos(a),.44+.10*np.sin(a),-.54),(.085,.085,.085)),B,'queue',.03)
+    for s in(-1,1): b.add(ell((s*.207,1.480,.560),(.128,.150,.10)),'#f3d6b0','tete',.05,'s').add(ell((s*.212,1.485,.47),(.185,.205,.20)),'#fbe6cc','tete',op='p',kc=.07).add(ell((s*.207,1.480,.50),(.128,.150,.14)),'#f3d6b0','tete',op='p',kc=.03)
     # bouche ouverte, creusée
     b.add(ell((0,1.225,.55),(.075,.05,.10)),'#7a2b2f','tete',.02,'s').add(ell((0,1.225,.53),(.085,.055,.10)),'#8a3036','tete',op='p',kc=.015)
     b.add(ell((0,.66,.36),(.25,.42,.20)),B,'torse',op='p',kc=.07)
     # toupet
     for x,y,z,r in((0,1.83,.14,.09),(-.07,1.82,.16,.07),(.07,1.81,.15,.07)): b.add(ell((x,y,z),(r,r*1.25,r)),F,'tete',.05)
     return b
+def pelage(M):
+    v=M['v']; n=M['n']; W=np.zeros((len(v),len(M['noms']))); np.put_along_axis(W,M['ix'],M['w'],1); P=lambda *k:sum(W[:,M['noms'].index(x)] for x in k); st=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1)); D=lambda p:np.linalg.norm(v-np.array(p),axis=1)
+    L=np.full(len(v),.092); L+=.045*st(.34,.05,D((0,.98,.33)))+.035*st(.30,.05,np.minimum(D((.46,1.28,.12)),D((-.46,1.28,.12))))+.05*st(.30,.05,D((0,1.88,.10))); L+=.055*P('queue')
+    or_=P('or1G','or2G','or3G','or1D','or2D','or3D'); L=L*(1-or_)+.062*or_; rose=st(.10,.02,np.linalg.norm(M['c']-lin(R),axis=1)); L*=1-.35*rose*(v[:,1]>1.6); pi=P('piG','piD'); L*=1-.42*pi; L*=1-.38*st(.45,.72,np.abs(v[:,0]))*(v[:,1]<1.2)*(v[:,1]>.7)
+    ye=np.minimum(D((.205,1.48,.50)),D((-.205,1.48,.50))); mu=np.minimum(D((0,1.375,.60)),D((0,1.235,.56))); L*=np.minimum(.36+.64*st(.115,.27,ye),.40+.60*st(.09,.26,mu)); bou=np.sqrt((v[:,0]/1.1)**2+((v[:,1]-1.235)/1.0)**2); L*=np.where(v[:,2]>.3,st(.052,.085,bou),1); g=st(.062,.085,bou)*st(.26,.12,bou)*(v[:,2]>.3); M['ao']=M['ao']*(1-g)+np.maximum(M['ao'],.93)*g; k=(g*st(.15,.09,bou))[:,None]; M['c']=M['c']*(1-k)+lin('#fff0da')*k
+    S=np.tile([0,-1.,.12],(len(v),1)); te=P('tete')[:,None]; S=S*(1-te)+te*(lambda q:q/np.linalg.norm(q,axis=1,keepdims=True))(v-np.array([0,1.40,.62])+np.array([0,.02,0])); S=S*(1-or_[:,None])+or_[:,None]*np.array([0,1.,0]); br=P('br1G','br2G','br1D','br2D')[:,None]; S=S*(1-br)+br*np.stack([np.sign(v[:,0]),-.45*np.ones(len(v)),np.zeros(len(v))],1); S+=n*0; q=P('queue')[:,None]; S=S*(1-q)+q*(v-np.array([0,.40,-.36])); f=pi[:,None]; S=S*(1-f)+f*np.array([0,-.2,1.])
+    M['ao']=np.maximum(M['ao'],np.maximum(.74*pi,.80*or_)); bout=st(.80,.98,np.abs(v[:,0])); L*=1-.25*bout
+    return peigne(M,L,S)
 if __name__=='__main__':
-    b=lapin(); M=b.maille(.029); ecrit('lapin.json',b,M)
+    b=lapin(); M=pelage(b.maille(.036)); ecrit('lapin.json',b,M)
