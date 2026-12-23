@@ -49,7 +49,23 @@ export function grownSince(seen: readonly string[], now: readonly Plant[]): Set<
 /** Lecture : une fleur par niveau gagné, dans l'ordre du parcours. Niveau en cours : une pousse, puis un bouton dès qu'il a été essayé. */
 export function plantsFromLevels(done: readonly boolean[], currentTried = false): Plant[] {
   const current = done.indexOf(false);
-  return HOLES.map((_, i) => (done[i] ? 'bloom' : i === current ? (currentTried ? 'bud' : 'sprout') : 'empty'));
+  return done.map((d, i) => (d ? 'bloom' : i === current ? (currentTried ? 'bud' : 'sprout') : 'empty'));
+}
+
+/** Image d'une plante : cinq fleurs de suite de la même sorte, huit sortes, la même au hub et au grand jardin. */
+export function plantSprite(plant: Plant, index: number): string | null {
+  if (plant === 'empty') return null;
+  return plant === 'sprout' ? 'pousse' : `${plant === 'bloom' ? 'fleur' : 'bouton'}-${Math.floor(index / 5) % 8}`;
+}
+
+const ROW = scene.potager.cols;
+/**
+ * Première plante montrée dans le potager du hub. Quand il est plein, il avance d'un rang (10 trous) : au moins 30
+ * fleurs restent sous les yeux de l'enfant, les plus anciennes l'attendent dans le grand jardin.
+ */
+export function bedStart(plants: readonly Plant[]): number {
+  const last = plants.findLastIndex((p) => p !== 'empty');
+  return Math.max(0, Math.ceil((last + 1 - HOLES.length) / ROW) * ROW);
 }
 
 /** Échelle et décalage du décor : il couvre l'écran d'un téléphone sans jamais couper un objet à toucher. */

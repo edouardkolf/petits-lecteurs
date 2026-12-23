@@ -4,6 +4,8 @@ export type Route =
   | { name: 'profiles' }
   | { name: 'hub' }
   | { name: 'map' }
+  /** Le grand jardin : toutes les fleurs gagnées (docs/specs/JARDIN.md). */
+  | { name: 'garden' }
   | { name: 'coloring' }
   | { name: 'drawing' }
   /** Séance d'un niveau de lecture, lancée depuis la carte d'aventure (`#/reading` sans niveau mène à la carte). */
@@ -26,7 +28,7 @@ export function isGameRoute(name: string): name is GameRouteName {
 
 /** Écrans de l'enfant : un profil actif est exigé et le temps de jeu y est compté. */
 export function isChildRoute(name: Route['name']): boolean {
-  return name === 'hub' || name === 'map' || isGameRoute(name);
+  return name === 'hub' || name === 'map' || name === 'garden' || isGameRoute(name);
 }
 
 /** Écrans où le verrou (minuteur, quota) laisse finir l'unité en cours : une fin douce (ARCHITECTURE §8). */
@@ -42,6 +44,8 @@ export function parseHash(hash: string): Route {
       return { name: 'hub' };
     case 'map':
       return { name: 'map' };
+    case 'garden':
+      return { name: 'garden' };
     case 'coloring':
       return { name: 'coloring' };
     case 'drawing':
@@ -73,6 +77,8 @@ export function toHash(route: Route): string {
       return '#/hub';
     case 'map':
       return '#/map';
+    case 'garden':
+      return '#/garden';
     case 'coloring':
       return '#/coloring';
     case 'drawing':

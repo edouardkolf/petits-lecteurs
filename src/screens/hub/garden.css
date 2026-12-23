@@ -61,7 +61,13 @@
 /* Chacun son tour, un objet se tasse et se redresse : « tu peux me toucher », sans rien écrire. */
 .garden-hop,
 .garden-place > .garden-img:not(.garden-img--still) {
-  animation: garden-hop 11.2s ease-in-out calc(var(--turn) * 1.4s + 0.5s) infinite;
+  animation: garden-hop 12.6s ease-in-out calc(var(--turn) * 1.4s + 0.5s) infinite;
+}
+
+/* Le potager aussi : c'est la dernière fleur qui fait signe, à la fin du tour. */
+.garden-img--newest {
+  --turn: 8;
+  animation: garden-hop 12.6s ease-in-out calc(var(--turn) * 1.4s + 0.5s) infinite;
 }
 
 .garden-place:active .garden-hop,
@@ -71,7 +77,7 @@
 }
 
 @keyframes garden-hop {
-  0%, 9%, 100% { transform: none; }
+  0%, 8%, 100% { transform: none; }
   2% { transform: scale(1.07, 0.9); }
   4.5% { transform: scale(0.96, 1.09); }
   7% { transform: scale(1.02, 0.98); }
