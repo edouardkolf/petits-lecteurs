@@ -44,7 +44,6 @@ function viewProps(question: ReadingQuestion, flags: Partial<ReadingViewProps>):
     question,
     wrongChoices: [],
     solved: false,
-    hintChoice: null,
     spokenChoice: null,
     guided: false,
     disabled: false,
@@ -136,7 +135,7 @@ export function QuestionScene() {
   // 0 : la consigne est dite (choix en attente) ; 1 : le doigt vise la bonne réponse ; 2 : réussi.
   const step = useScript([1500, 1700, 2000], 2);
   const flags: Partial<ReadingViewProps> =
-    step === 0 ? { disabled: true } : step === 1 ? { hintChoice: 'l' } : { solved: true };
+    step === 0 ? { disabled: true } : step === 1 ? {} : { solved: true };
   return (
     <div class="screen rd-session od-screen" style={themeVars(1)} data-demo-step={step}>
       <WorldBackdrop world="forest" veil="soft" />

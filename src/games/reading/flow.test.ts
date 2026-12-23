@@ -57,13 +57,13 @@ const q2 = question('first-sound', 'i');
 const q3 = question('letter-sound', 'o');
 
 function answerFor(q: ReadingQuestion, chosen: string, retry = false, now = 10_000) {
-  return buildAnswer({ question: q, chosen, replays: 1, hinted: false, retry, readyAt: now - 1200, now });
+  return buildAnswer({ question: q, chosen, replays: 1, retry, readyAt: now - 1200, now });
 }
 
 describe('buildAnswer', () => {
   it('pause de révision : la réponse à la question « retention » est marquée, jamais une reposée', () => {
     const q = { ...question('letter-sound', 'a'), retention: true };
-    const base = { question: q, chosen: 'b', replays: 0, hinted: false, readyAt: 0, now: 100 };
+    const base = { question: q, chosen: 'b', replays: 0, readyAt: 0, now: 100 };
     expect(buildAnswer({ ...base, retry: false }).retention).toBe(true);
     expect(buildAnswer({ ...base, retry: true }).retention).toBeUndefined();
     expect(buildAnswer({ ...base, question: question('letter-sound', 'a'), retry: false }).retention).toBeUndefined();
@@ -84,10 +84,10 @@ describe('buildAnswer', () => {
 
   it('le tambour compte 3 choix et ms ne devient jamais négatif', () => {
     const drum: ReadingQuestion = { ...q1, game: 'syllable-drum', choices: [], answer: '2' };
-    const a = buildAnswer({ question: drum, chosen: '2', replays: 0, hinted: true, retry: false, readyAt: 5000, now: 4000 });
+    const a = buildAnswer({ question: drum, chosen: '2', replays: 0, retry: false, readyAt: 5000, now: 4000 });
     expect(a.choiceCount).toBe(3);
     expect(a.ms).toBe(0);
-    expect(a.hinted).toBe(true);
+    expect(a.hinted).toBe(false);
   });
 });
 

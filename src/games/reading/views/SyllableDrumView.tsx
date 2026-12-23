@@ -9,7 +9,6 @@ import {
   acceptTap,
   addTap,
   DRUM_MAX_TAPS,
-  drumPulseTimes,
   removeTap,
 } from "./logic";
 
@@ -38,11 +37,9 @@ function UndoArt() {
 }
 
 export function SyllableDrumView(props: ReadingViewProps) {
-  const { question, wrongChoices, solved, hintChoice, disabled, guided } = props;
+  const { question, wrongChoices, solved, disabled, guided } = props;
   const [taps, setTaps] = useState(0);
   const [bounce, setBounce] = useState(0);
-  const [pulseKey, setPulseKey] = useState(0);
-  const [ring, setRing] = useState(false);
   // Instant de la dernière frappe acceptée (anti double tap).
   const lastHitRef = useRef<number | null>(null);
 
@@ -51,25 +48,6 @@ export function SyllableDrumView(props: ReadingViewProps) {
     setTaps(0);
     lastHitRef.current = null;
   }, [question, wrongChoices.length]);
-
-  // Relance : le tambour pulse `answer` fois en rythme.
-  useEffect(() => {
-    if (hintChoice === null || solved) {
-      setRing(false);
-      return;
-    }
-    const timers: number[] = [];
-    drumPulseTimes(question.answer).forEach((at) => {
-      timers.push(
-        window.setTimeout(() => {
-          setPulseKey((k) => k + 1);
-          setRing(true);
-          timers.push(window.setTimeout(() => setRing(false), 380));
-        }, at),
-      );
-    });
-    return () => timers.forEach((t) => window.clearTimeout(t));
-  }, [hintChoice, solved, question]);
 
   const inert = solved || disabled;
   const shown = solved
@@ -106,7 +84,6 @@ export function SyllableDrumView(props: ReadingViewProps) {
   const classes = ["rv-drum"];
   if (solved) classes.push("rv-drum--correct");
   if (disabled && !solved) classes.push("rv-drum--waiting");
-  if (ring) classes.push("rv-drum--ring");
 
   return (
     <div class="rv rv-drum-view" data-game="syllable-drum" data-taps={shown}>
@@ -125,9 +102,9 @@ export function SyllableDrumView(props: ReadingViewProps) {
         onClick={hit}
       >
         <span
-          key={`${bounce}-${pulseKey}`}
+          key={bounce}
           class={
-            bounce > 0 || pulseKey > 0
+            bounce > 0
               ? "rv-drum-skin-wrap rv-drum-skin-wrap--hit"
               : "rv-drum-skin-wrap"
           }
