@@ -13,6 +13,7 @@ import { ReadingMap } from '../screens/adventure/ReadingMap';
 import { LockScreen } from '../screens/LockScreen';
 import { ParentSpace } from '../socle/parent/ParentSpace';
 import { GardenScreen } from '../screens/garden/GardenScreen';
+import { GardenView } from '../screens/garden/GardenView';
 import { Hub } from '../screens/Hub';
 import { ColoringScreen } from '../games/coloring/ColoringScreen';
 import { DrawingScreen } from '../games/drawing/DrawingScreen';
@@ -126,7 +127,8 @@ function renderRoute(route: Route, profile: Profile | null) {
       // L'aventure est le parcours de lecture, posé sur la carte des mondes.
       return profile ? <ReadingMap /> : null;
     case 'garden':
-      return profile ? <GardenScreen key={profile.id} /> : null;
+      if (!profile) return null;
+      return route.world === undefined ? <GardenView key={profile.id} /> : <GardenScreen world={route.world} key={`${profile.id}-${route.world}`} />;
     case 'coloring':
       return profile ? <ColoringScreen /> : null;
     case 'drawing':

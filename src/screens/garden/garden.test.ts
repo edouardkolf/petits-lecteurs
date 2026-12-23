@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { LEVELS } from '../../games/reading/levels';
 import { getPicture } from '../../games/reading/pictures';
-import { HOLES, bedStart, plantsFromLevels, type Plant } from '../hub/garden-layout';
+import { HOLES, bedStart, fitScene, plantsFromLevels, SAFE_BOTTOM, SAFE_TOP, type Plant } from '../hub/garden-layout';
 import { LEVELS_PER_WORLD } from '../map/layout';
 import { flowerTalk } from './flower-talk';
-import { focusPlant, holeAt, openParcels, PARCEL_W } from './parcels';
+import { focusPlant, holeAt, openParcels, PARCEL_H, PARCEL_W, parcelScale } from './parcels';
+import { BED_H, BED_W, BEDS, GARDEN_COUNT, viewHole, viewZone } from './view';
 
 const won = (n: number): Plant[] => plantsFromLevels(LEVELS.map((_, i) => i < n));
 
@@ -27,9 +28,50 @@ describe('grand jardin', () => {
     expect(openParcels(won(26))).toBe(2); // la pousse est déjà à la mer
     expect(openParcels(won(104))).toBe(4);
   });
-  it('s’ouvre sur la dernière fleur, ou sur la pousse au tout début', () => {
-    expect(focusPlant(won(0))).toBe(0);
-    expect(focusPlant(won(12))).toBe(11);
+  it('arrive devant la dernière fleur du jardin, ou devant la pousse', () => {
+    expect(focusPlant(won(0), 0)).toBe(0);
+    expect(focusPlant(won(12), 0)).toBe(11);
+    expect(focusPlant(won(30), 0)).toBe(25);
+    expect(focusPlant(won(30), 1)).toBe(29);
+    expect(focusPlant(won(26), 1)).toBe(26);
+  });
+  it.each([[360, 640], [360, 800], [412, 915], [390, 844], [412, 960], [800, 1200]])('en %i × %i, un jardin remplit la largeur sans couper le bac', (w, h) => {
+    const k = parcelScale(w, h);
+    if (w < 600) expect(PARCEL_W * k).toBeGreaterThanOrEqual(w - 0.5);
+    expect((PARCEL_W * k - w) / 2).toBeLessThanOrEqual(24 * k);
+    if (h / w > 2.1 && w < 600) expect(PARCEL_H * k).toBeGreaterThanOrEqual(h - 0.5);
+    expect(84 * k).toBeGreaterThanOrEqual(72);
+  });
+});
+
+describe('vue des quatre jardins', () => {
+  it('montre un jardin par monde, sans qu’une zone à toucher en couvre une autre', () => {
+    expect(BEDS).toHaveLength(GARDEN_COUNT);
+    const zones = BEDS.map((_, w) => viewZone(w));
+    zones.forEach((a, i) => zones.slice(i + 1).forEach((b) => expect(a.top >= b.top + b.height || b.top >= a.top + a.height).toBe(true)));
+  });
+  it('garde les quatre jardins à l’écran, assez grands pour un doigt', () => {
+    for (const [w, h] of [[360, 640], [360, 800], [412, 915], [800, 1200]] as const) {
+      const { k, top } = fitScene(w, h);
+      for (let i = 0; i < GARDEN_COUNT; i += 1) {
+        const z = viewZone(i);
+        expect(z.height * k).toBeGreaterThanOrEqual(72);
+        expect(top + BEDS[i]![1] * k).toBeGreaterThanOrEqual(0);
+        expect(top + (BEDS[i]![1] + BED_H) * k).toBeLessThanOrEqual(h + 0.5);
+      }
+    }
+    expect(BEDS[3]![1]).toBeGreaterThan(SAFE_TOP);
+    expect(BEDS[0]![1] + BED_H).toBeLessThanOrEqual(SAFE_BOTTOM);
+  });
+  it('plante les 26 fleurs dans leur bac', () => {
+    for (let w = 0; w < GARDEN_COUNT; w += 1)
+      for (let i = 0; i < LEVELS_PER_WORLD; i += 1) {
+        const [x, y] = viewHole(w, i);
+        expect(x - BEDS[w]![0]).toBeGreaterThan(8);
+        expect(BEDS[w]![0] + BED_W - x).toBeGreaterThan(8);
+        expect(y - BEDS[w]![1]).toBeGreaterThan(10);
+        expect(BEDS[w]![1] + BED_H - y).toBeGreaterThan(8);
+      }
   });
 });
 

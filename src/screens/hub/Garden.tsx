@@ -10,7 +10,7 @@ import './garden.css';
 
 type Box = [number, number, number, number];
 
-const SPOTS = scene.lieux as unknown as Record<PlaceId | 'cabane' | 'carte', [number, number]>;
+const SPOTS = scene.lieux as unknown as Record<PlaceId | 'cabane' | 'carte' | 'arche', [number, number]>;
 /** Ce qui garnit la place d'un jeu masqué par le parent : jamais de trou dans le jardin. */
 const FILLERS: Partial<Record<PlaceId, string>> = { est: 'vide-0', ouest: 'vide-1', sudouest: 'vide-2', sudest: 'vide-0' };
 /** Zone de touche d'un objet : au moins cette taille, soit plus de 72 px sur le plus petit téléphone. */
@@ -65,24 +65,24 @@ export interface GardenProps {
   plants: readonly Plant[];
   /** Plantes (rang dans `plants`) qui ont grandi depuis la dernière visite. */
   fresh: ReadonlySet<number>;
-  /** Toucher le potager ouvre le grand jardin. */
-  onOpenBed: () => void;
+  /** L'arche au bout du chemin, et le potager lui-même, mènent à la vue des quatre jardins. */
+  onOpenGardens: () => void;
   /** Le dernier coloriage terminé, à la taille de la toile du chevalet. */
   painting?: (sizePx: number) => ComponentChildren;
   /** La feuille de dessin libre, à la taille de la feuille pendue au fil. */
   sketch?: (widthPx: number, heightPx: number) => ComponentChildren;
 }
 
-export function Garden({ games, map, school: adventure, plants, fresh, onOpenBed, painting, sketch }: GardenProps) {
+export function Garden({ games, map, school: adventure, plants, fresh, onOpenGardens, painting, sketch }: GardenProps) {
   const { ref, box } = useBox();
   const places = assignPlaces(games.map((g) => g.id)) ?? {};
   const fit = box ? fitScene(box.width, box.height) : null;
   const byId = new Map(games.map((g) => [g.id, g]));
   const school = adventure ?? (places.enseigne ? byId.get(places.enseigne) : undefined);
   const mapBox = touchBox('carte', SPOTS.carte);
+  const gate = touchBox('arche', SPOTS.arche);
   const first = bedStart(plants);
   const bed = plants.slice(first, first + HOLES.length);
-  const newest = plants.findLastIndex((p) => p === 'bloom');
   let turn = 1;
 
   return (
@@ -129,13 +129,18 @@ export function Garden({ games, map, school: adventure, plants, fresh, onOpenBed
             );
           })}
 
-          <button type="button" class="garden-bed" data-testid="garden-bed" aria-label="Mon jardin" onClick={onOpenBed}
+          <button type="button" class="garden-place" data-testid="garden-gate" aria-label="Mes jardins" onClick={onOpenGardens}
+            style={{ left: gate[0], top: gate[1], width: gate[2], height: gate[3], zIndex: Math.round(SPOTS.arche[1]), '--turn': 8 }}>
+            <Picture name="arche" at={SPOTS.arche} from={gate} />
+          </button>
+
+          <button type="button" class="garden-bed" data-testid="garden-bed" aria-label="Potager" onClick={onOpenGardens}
             data-blooms={plants.filter((p) => p === 'bloom').length} data-buds={plants.filter((p) => p === 'bud').length} data-first={first}
             style={{ left: scene.potager.x0 - 8, top: scene.potager.y0 - 8, width: scene.potager.x1 - scene.potager.x0 + 16, height: scene.potager.y1 - scene.potager.y0 + 18 }}>
             {bed.map((plant, hole) => {
               const name = plantSprite(plant, first + hole);
               if (!name) return null;
-              return <Picture key={`${first + hole}-${plant}`} name={name} at={HOLES[hole]!} from={[scene.potager.x0 - 8, scene.potager.y0 - 8]} class={fresh.has(first + hole) ? 'garden-img--fresh' : first + hole === newest ? 'garden-img--newest' : ''} />;
+              return <Picture key={`${first + hole}-${plant}`} name={name} at={HOLES[hole]!} from={[scene.potager.x0 - 8, scene.potager.y0 - 8]} class={fresh.has(first + hole) ? 'garden-img--fresh' : ''} />;
             })}
           </button>
         </div>

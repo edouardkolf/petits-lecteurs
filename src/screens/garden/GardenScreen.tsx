@@ -1,14 +1,14 @@
-// Le grand jardin (`#/garden`, docs/specs/JARDIN.md §3) : toutes les fleurs gagnées, une parcelle par monde de la carte.
+// Un jardin vu de près (`#/garden/<monde>`, docs/specs/JARDIN.md) : les 26 fleurs d'un monde de la carte.
 // Un lieu à revoir et à montrer : chaque fleur porte l'étiquette de son niveau et, touchée, dit ce qu'elle a appris.
 // Rien à réussir ici, rien n'est écrit en base. La pousse du niveau en cours mène à la carte.
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { LevelIcon, TRACK_COLORS } from '../../games/reading/LevelIcon';
 import { LEVELS } from '../../games/reading/levels';
 import { Pic } from '../../games/reading/views/PictureCard';
+import { useBox } from '../../games/coloring/useBox';
 import { useProfile } from '../../socle/app/context';
 import { navigate, returnTo } from '../../socle/app/routes';
 import { useSession } from '../../socle/app/SessionProvider';
-import { listReadings } from '../../socle/storage';
 import { Icon } from '../../socle/ui/icons/Icon';
 import { IconButton } from '../../socle/ui/IconButton';
 import { playTap } from '../../socle/ui/sound';
@@ -16,10 +16,10 @@ import { TimeRing } from '../../socle/ui/TimeRing';
 import { cancelSpeech, speakSequence } from '../../socle/ui/voice';
 import { plantSprite, type Plant } from '../hub/garden-layout';
 import { SPRITES, SRC } from '../hub/sprites';
-import { readingPlants } from '../hub/useGarden';
-import { LEVELS_PER_WORLD, WORLD_ORDER, worldIdAt, type WorldId } from '../map/layout';
+import { LEVELS_PER_WORLD, worldIdAt, type WorldId } from '../map/layout';
 import { flowerTalk, type FlowerTalk } from './flower-talk';
-import { focusPlant, holeAt, openParcels, OVERLAP, PARCEL_H, PARCEL_W } from './parcels';
+import { focusPlant, holeAt, openParcels, PARCEL_H, PARCEL_W, parcelScale } from './parcels';
+import { useGardenPlants } from './useGardenPlants';
 import sign from './images/etiquette.webp';
 import forest from './images/foret.webp';
 import sea from './images/mer.webp';
@@ -34,11 +34,6 @@ const ZOOM = 1.8;
 /** La bulle reste au moins ce temps, même sans voix, et un peu après la fin de la phrase. */
 const BUBBLE_MIN_MS = 2600;
 const BUBBLE_AFTER_MS = 900;
-/** Largeur au-delà de laquelle le jardin ne grossit plus (tablette). */
-const MAX_WIDTH = 620;
-/** Ce qu'on devine de la parcelle suivante, dans la brume. */
-const TEASER_H = 150;
-
 interface Talking {
   index: number;
   /** Change à chaque toucher : la bulle et la fleur rejouent leur petit bond. */
@@ -46,45 +41,36 @@ interface Talking {
   talk: FlowerTalk;
 }
 
-export function GardenScreen() {
+export function GardenScreen({ world }: { world: number }) {
   const { profile } = useProfile();
   const { remainingRatio } = useSession();
-  const [plants, setPlants] = useState<Plant[] | null>(null);
+  const plants = useGardenPlants();
   const [talking, setTalking] = useState<Talking | null>(null);
-  const [width, setWidth] = useState(() => window.innerWidth || PARCEL_W);
+  const { ref, box } = useBox();
   const touches = useRef(new Map<number, number>());
   const turnRef = useRef(0);
   const leavingRef = useRef(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!profile) return undefined;
-    let cancelled = false;
-    listReadings(profile.id)
-      .then((records) => !cancelled && setPlants(readingPlants(records, profile)))
-      .catch((err) => {
-        console.error('GardenScreen load failed', err);
-        if (!cancelled) setPlants(readingPlants([], profile));
-      });
-    return () => {
-      cancelled = true;
+  // En sortant : la voix se tait et la bulle en cours ne revient pas.
+  useEffect(
+    () => () => {
       turnRef.current += 1;
       cancelSpeech();
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [profile?.id]);
+    },
+    [],
+  );
 
+  const closed = plants !== null && world >= openParcels(plants);
   useEffect(() => {
-    const onResize = () => setWidth(window.innerWidth || PARCEL_W);
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
+    if (closed) returnTo('garden'); // adresse tapée à la main : ce jardin n'est pas encore ouvert
+  }, [closed]);
 
   // On arrive devant la dernière fleur.
   useLayoutEffect(() => {
-    if (!plants) return;
-    scrollRef.current?.querySelector(`[data-plant="${focusPlant(plants)}"]`)?.scrollIntoView({ block: 'center' });
-  }, [plants !== null]);
+    if (!plants || !box) return;
+    scrollRef.current?.querySelector(`[data-plant="${focusPlant(plants, world)}"]`)?.scrollIntoView({ block: 'center' });
+  }, [plants !== null && box !== null]);
 
   if (!profile) return null;
 
@@ -108,42 +94,26 @@ export function GardenScreen() {
     navigate({ name: 'map' });
   };
 
-  const k = Math.min(width, MAX_WIDTH) / PARCEL_W;
-  const open = plants ? openParcels(plants) : 0;
-  const teaser = open < WORLD_ORDER.length ? worldIdAt(open) : null;
+  const k = box ? parcelScale(box.width, box.height) : 1;
 
   return (
-    <div class="screen screen--map gd" data-testid="big-garden" data-parcels={open} data-world={open > 0 ? worldIdAt(open - 1) : undefined}>
+    <div class="screen screen--map gd" data-testid="big-garden" data-world={worldIdAt(world)}>
       <div class="map-home">
-        <IconButton size={56} onClick={() => returnTo('hub')} aria-label="Retour à l'accueil" data-testid="to-hub">
-          <Icon name="home" size={36} />
+        <IconButton size={56} onClick={() => returnTo('garden')} aria-label="Retour aux jardins" data-testid="to-gardens">
+          <Icon name="back" size={36} />
         </IconButton>
       </div>
       {remainingRatio !== null && <TimeRing ratio={remainingRatio} />}
-      <div class="gd-scroll" ref={scrollRef}>
-        {plants && (
-          <div class="gd-track" style={{ width: PARCEL_W * k, height: ((PARCEL_H - OVERLAP) * open + OVERLAP + (teaser ? TEASER_H - OVERLAP : 0)) * k }}>
-            <div class="gd-scale" style={{ width: PARCEL_W, transform: `scale(${k})` }}>
-              {teaser && (
-                <div class="gd-teaser" aria-hidden="true" style={{ height: TEASER_H }}>
-                  <img src={GROUND[teaser]} alt="" draggable={false} />
-                </div>
-              )}
-              {Array.from({ length: open }, (_, i) => open - 1 - i).map((world, order) => (
-                <Parcel
-                  key={world}
-                  world={world}
-                  top={(teaser ? TEASER_H - OVERLAP : 0) + order * (PARCEL_H - OVERLAP)}
-                  depth={open - order}
-                  plants={plants}
-                  talking={talking}
-                  onFlower={touch}
-                  onSprout={play}
-                />
-              ))}
+      <div class="gd-view__box" ref={ref}>
+        <div class="gd-scroll" ref={scrollRef}>
+          {plants && box && !closed && (
+            <div class="gd-track" style={{ width: PARCEL_W * k, height: PARCEL_H * k, marginLeft: (box.width - PARCEL_W * k) / 2 }}>
+              <div class="gd-scale" style={{ width: PARCEL_W, transform: `scale(${k})` }}>
+                <Parcel world={world} plants={plants} talking={talking} onFlower={touch} onSprout={play} />
+              </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </div>
   );
@@ -151,20 +121,17 @@ export function GardenScreen() {
 
 interface ParcelProps {
   world: number;
-  top: number;
-  depth: number;
   plants: readonly Plant[];
   talking: Talking | null;
   onFlower: (index: number) => void;
   onSprout: () => void;
 }
 
-function Parcel({ world, top, depth, plants, talking, onFlower, onSprout }: ParcelProps) {
+function Parcel({ world, plants, talking, onFlower, onSprout }: ParcelProps) {
   const id = worldIdAt(world);
   const first = world * LEVELS_PER_WORLD;
-  const speaking = talking && Math.floor(talking.index / LEVELS_PER_WORLD) === world ? talking : null;
   return (
-    <section class="gd-parcel" data-world={id} style={{ top, width: PARCEL_W, height: PARCEL_H, zIndex: speaking ? 20 : depth }}>
+    <section class="gd-parcel" data-world={id} style={{ width: PARCEL_W, height: PARCEL_H }}>
       <img class="gd-ground" src={GROUND[id]} alt="" draggable={false} />
       {plants.slice(first, first + LEVELS_PER_WORLD).map((plant, slot) => {
         const index = first + slot;
@@ -174,7 +141,7 @@ function Parcel({ world, top, depth, plants, talking, onFlower, onSprout }: Parc
         const [x, y] = holeAt(slot);
         const s = SPRITES[name]!;
         const bloom = plant === 'bloom';
-        const hop = speaking?.index === index ? speaking.turn : 0;
+        const hop = talking?.index === index ? talking.turn : 0;
         const colors = TRACK_COLORS[level.track];
         return (
           <button
@@ -205,7 +172,7 @@ function Parcel({ world, top, depth, plants, talking, onFlower, onSprout }: Parc
           </button>
         );
       })}
-      {speaking && <Bubble key={speaking.turn} talk={speaking.talk} slot={speaking.index - first} />}
+      {talking && <Bubble key={talking.turn} talk={talking.talk} slot={talking.index - first} />}
     </section>
   );
 }

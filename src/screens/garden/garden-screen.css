@@ -1,4 +1,5 @@
-/* Le grand jardin (docs/specs/JARDIN.md §3) : tout est posé dans un repère de 412 px, puis mis à l'échelle ensemble. */
+/* Les jardins (docs/specs/JARDIN.md) : la vue d'ensemble, puis chacun de près. Tout est posé dans un repère de 412 px, puis mis à
+   l'échelle ensemble. */
 .gd {
   --gd-edge: #9fd960;
   background: var(--gd-edge);
@@ -7,6 +8,88 @@
 .gd[data-world='sea'] { --gd-edge: #58cbe6; }
 .gd[data-world='mountain'] { --gd-edge: #d9e4f1; }
 .gd[data-world='clouds'] { --gd-edge: #8f9bec; }
+
+.gd-view {
+  background: linear-gradient(#8090ea 45%, #86c94c 55%);
+}
+
+.gd-view__box {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.gd-view__garden {
+  position: absolute;
+  isolation: isolate;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.gd-view__garden:focus-visible {
+  outline: 4px solid #fff;
+  border-radius: 20px;
+}
+
+.gd-view__garden:active:not(.gd-view__garden--closed) {
+  transform: scale(0.97);
+}
+
+.gd-view__plant {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+}
+
+/* Le jardin où pousse la prochaine fleur respire dans un halo, comme le niveau à jouer sur la carte. */
+.gd-view__garden--here::before {
+  content: '';
+  position: absolute;
+  inset: 36px 4px 4px;
+  border-radius: 22px;
+  box-shadow: 0 0 0 5px rgba(255, 236, 150, 0.95), 0 0 20px 10px rgba(255, 214, 74, 0.75);
+  animation: gd-glow 1.6s ease-in-out infinite;
+}
+
+@keyframes gd-glow {
+  50% { opacity: 0.35; }
+}
+
+/* Jardin pas encore ouvert : on devine son bac dans la brume, son décor reste visible. */
+.gd-view__mist {
+  position: absolute;
+  inset: 26px -14px -12px;
+  border-radius: 46px;
+  background: rgba(255, 255, 255, 0.66);
+  filter: blur(11px);
+  pointer-events: none;
+}
+
+.gd-view__garden--shake .gd-view__mist {
+  animation: gd-mist 500ms ease-in-out;
+}
+
+@keyframes gd-mist {
+  25% { transform: translateX(-9px); }
+  60% { transform: translateX(8px); }
+}
+
+.gd-view__me {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  margin: -24px 0 0 -24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+  pointer-events: none;
+  filter: drop-shadow(0 5px 3px rgba(40, 30, 10, 0.35));
+  animation: bounce 1.6s ease-in-out infinite;
+}
 
 .gd-scroll {
   position: absolute;
@@ -18,7 +101,6 @@
 
 .gd-track {
   position: relative;
-  margin: 0 auto;
 }
 
 .gd-scale {
@@ -33,42 +115,11 @@
   left: 0;
 }
 
-/* Le bas d'une parcelle se fond dans le haut de celle d'en dessous. */
 .gd-ground {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  mask-image: linear-gradient(0deg, transparent, #000 34px);
-}
-
-.gd-parcel[data-world='forest'] .gd-ground {
-  mask-image: none;
-}
-
-/* La parcelle suivante se devine dans la brume. */
-.gd-teaser {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  overflow: hidden;
-  z-index: 6;
-}
-
-.gd-teaser img {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  mask-image: linear-gradient(0deg, transparent, #000 34px);
-}
-
-.gd-teaser::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(#fff 10%, rgba(255, 255, 255, 0.86) 55%, rgba(255, 255, 255, 0));
 }
 
 .gd-plant {
@@ -243,7 +294,9 @@
 @media (prefers-reduced-motion: reduce) {
   .gd-sprite--hop,
   .gd-bubble,
-  .gd-plant--next::before {
+  .gd-plant--next::before,
+  .gd-view__garden--here::before,
+  .gd-view__me {
     animation: none;
   }
 }

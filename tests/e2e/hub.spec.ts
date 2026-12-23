@@ -69,7 +69,7 @@ test('hub : carte, coloriage, dessin, memory, ranger, labyrinthe et robot sont d
   for (const id of ['reading', 'dictation', 'tictactoe', 'hangman', 'guess-number', 'code-breaker']) {
     await expect(hub.getByTestId(`hub-tile-${id}`)).toHaveCount(0);
   }
-  await expect(hub.locator('.garden-place')).toHaveCount(8); // la cabane, le panneau de la carte et six mini-jeux
+  await expect(hub.locator('.garden-place')).toHaveCount(9); // la cabane, le panneau de la carte, l'arche des jardins et six mini-jeux
   await expect(hub.getByTestId('hub-tile-map')).toHaveAttribute('data-place', 'enseigne');
   await expect(page.getByTestId('parent-access')).toHaveCount(0);
   await expect(hub).toHaveText(''); // aucun texte visible (règle 2, HUB.md §3)

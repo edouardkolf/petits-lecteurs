@@ -64,12 +64,6 @@
   animation: garden-hop 12.6s ease-in-out calc(var(--turn) * 1.4s + 0.5s) infinite;
 }
 
-/* Le potager aussi : c'est la dernière fleur qui fait signe, à la fin du tour. */
-.garden-img--newest {
-  --turn: 8;
-  animation: garden-hop 12.6s ease-in-out calc(var(--turn) * 1.4s + 0.5s) infinite;
-}
-
 .garden-place:active .garden-hop,
 .garden-place:active > .garden-img:not(.garden-img--still) {
   animation: none;

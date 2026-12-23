@@ -5,8 +5,6 @@ import type { Plant } from '../hub/garden-layout';
 
 export const PARCEL_W = 412;
 export const PARCEL_H = 860;
-/** Deux parcelles voisines se recouvrent un peu : leurs bords se fondent. */
-export const OVERLAP = 34;
 const COLS = 4;
 const X0 = 36;
 const COL_W = 85;
@@ -25,8 +23,20 @@ export function openParcels(plants: readonly Plant[]): number {
   return worldIndexForLevel(Math.max(0, plants.findLastIndex((p) => p !== 'empty'))) + 1;
 }
 
-/** Plante sur laquelle s'ouvre l'écran : la dernière fleur, sinon la pousse. */
-export function focusPlant(plants: readonly Plant[]): number {
-  const bloom = plants.findLastIndex((p) => p === 'bloom');
-  return bloom >= 0 ? bloom : Math.max(0, plants.findIndex((p) => p !== 'empty'));
+/** Plante devant laquelle on arrive dans le jardin `world` : sa dernière fleur, sinon la pousse. */
+export function focusPlant(plants: readonly Plant[], world: number): number {
+  const first = world * LEVELS_PER_WORLD;
+  const mine = plants.slice(first, first + LEVELS_PER_WORLD);
+  const bloom = mine.findLastIndex((p) => p === 'bloom');
+  return first + (bloom >= 0 ? bloom : Math.max(0, mine.findIndex((p) => p !== 'empty')));
+}
+
+/** Bord du décor (de chaque côté, dans le repère) qu'on peut couper sans toucher au bac. */
+const CROP = 22;
+/** Au-delà, le jardin ne grossit plus (tablette). */
+const MAX_SCALE = 1.5;
+
+/** Échelle d'un jardin : il remplit l'écran d'un téléphone ; sur un écran court, il garde sa largeur et défile. */
+export function parcelScale(width: number, height: number): number {
+  return Math.min(MAX_SCALE, Math.max(width / PARCEL_W, Math.min(height / PARCEL_H, width / (PARCEL_W - 2 * CROP))));
 }
