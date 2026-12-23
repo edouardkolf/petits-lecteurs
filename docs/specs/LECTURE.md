@@ -51,9 +51,10 @@ Hub ──tuile « reading »──▶ Accueil lecture (5 étapes) ──tap ét
   (`wrongChoices`), elle réessaie ; si le choix faux est une lettre ou une syllabe, la voix dit le son de ce choix
   (« la lettre touchée chante son propre son ») ; la question est reposée plus tard (`requeueAfterMiss`).
   Seule la **première tentative** est enregistrée (`ReadingAnswer`).
-- **Relance** : 9 s après la fin de la consigne sans tentative → le rappel court est redit (la consigne complète pour
-  l'exemple guidé) et `hintChoice = answer`
-  (clignotement doux) ; `hinted: true`. Une seule relance par question.
+- **Relance** : 9 s après la fin de la consigne sans tentative → la voix redit le rappel court (la consigne complète pour
+  l'exemple guidé), une seule fois par question.
+  **Rien ne montre la réponse** (ni clignotement, ni tambour qui pulse, ni syllabes qui s'allument) : supprimé en
+  décembre 2026, l'enfant attendait que la bonne réponse clignote. `hinted` reste dans les données, toujours `false`.
 - **Fin de séance** (`data-testid="reading-end"`) : `playFanfare`, une animation de récompense (l'étoile de l'étape
   grandit, confettis ; si une étape vient d'être validée : le médaillon suivant s'ouvre, fête plus longue), puis un
   seul bouton (coche, `data-testid="reading-end-continue"`) qui ramène à l'accueil. **Jamais d'enchaînement automatique.**
@@ -166,13 +167,12 @@ Précisions :
   chaque toucher retire la dernière frappe (le point disparaît). **Anti double tap** : une frappe qui arrive moins de
   150 ms après la précédente frappe acceptée est ignorée (`acceptTap`, `DRUM_DEBOUNCE_MS`). La main de la
   démonstration ne change pas.
-  Faux : les points s'effacent et elle recommence. Relance (`hintChoice`) : le tambour pulse `answer` fois en rythme.
+  Faux : les points s'effacent et elle recommence.
   `answer` ∈ '1'..'3'. `choiceCount` enregistré = 3.
 - **Machine à syllabes** : à l'arrivée de la question, les deux blocs (`stimulus.parts`) sont écartés puis glissent et
   se collent (~1,2 s, synchronisé au mieux avec la voix ; durée fixe acceptable). Résolue : l'image `picture` de la
   syllabe apparaît (LA comme LAMA) et `praise` = « la, comme lama ».
-- **Mot mystère** : le mot en très grand. Relance : les syllabes s'allument une à une (pas de clignotement de la réponse
-  avant 2 passages). Résolue : `praise` = le mot lu par la voix.
+- **Mot mystère** : le mot en très grand. Résolue : `praise` = le mot lu par la voix.
 - **Jumelles** : choix en minuscules scriptes (police Andika, déjà embarquée). Les paires b/d et p/q n'apparaissent
   comme leurres l'une de l'autre que si l'item `k:case` a déjà au moins 20 réponses.
 - **« Quel mot commence par… ? »** (`word-start`, décembre 2026) : quand la seule lettre connue est A, « par quoi ça
