@@ -11,7 +11,7 @@ test.beforeEach(async ({ page }) => {
 });
 test.afterEach(() => expect(errors).toEqual([]));
 
-test('au tout début : l’arche mène aux quatre jardins, un seul est ouvert, sa pousse mène à la carte', async ({ page }) => {
+test('au tout début : l’arche mène aux quatre jardins, un seul est ouvert, toucher sa pousse ne fait pas quitter le jardin', async ({ page }) => {
   await installFakeVoice(page, 'fr');
   await onboardMs(page, 'Lou');
   await chooseProfile(page, 'Lou');
@@ -28,7 +28,11 @@ test('au tout début : l’arche mène aux quatre jardins, un seul est ouvert, s
   await expect(page.getByTestId('garden-flower')).toHaveCount(0);
   await expect(page.getByTestId('garden-sprout')).toBeInViewport();
   await page.getByTestId('garden-sprout').click();
-  await expect(page.getByTestId('adventure-map')).toBeVisible();
+  await expect(page.getByTestId('garden-sprout').locator('.gd-sprite--hop')).toHaveCount(1);
+  await page.waitForTimeout(800);
+  await expect(page.getByTestId('big-garden')).toBeVisible();
+  await expect(page.getByTestId('garden-bubble')).toHaveCount(0);
+  await page.getByTestId('to-gardens').click();
   await page.getByTestId('to-hub').click();
   await expect(page.getByTestId('hub')).toBeVisible();
 
