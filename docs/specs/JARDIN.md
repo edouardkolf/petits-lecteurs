@@ -30,7 +30,8 @@ hub, et une vue d'ensemble montre les quatre jardins d'un coup. Le potager reste
 - **Un jardin** (`#/garden/0` à `3`, `GardenScreen.tsx`) : ses fleurs de près. Chacune porte l'étiquette de son niveau (le dessin de la
   carte) et, touchée, **dit ce qu'elle a appris** : la lettre et un mot, deux mots qui finissent pareil, une syllabe… avec l'image en
   grand. Un autre mot à chaque toucher (`flower-talk.ts`). Ni question, ni bonne réponse, ni récompense : c'est une promenade.
-- **La pousse** du niveau en cours luit et mène à la carte. La flèche ramène à la vue, la maison au hub.
+- **La pousse** du niveau en cours luit ; touchée, elle fait un petit bond sans rien dire, et on reste au jardin (décision du PM,
+  23/12/2026 : le jardin ne renvoie pas vers un niveau). La flèche ramène à la vue, la maison au hub.
 - **Jamais** de fleur qui fane, de jour manqué ni de compteur : rien ici ne fait revenir par peur de perdre.
 - Rien n'est écrit en base ; le temps passé compte avec celui du hub.
 - **Images** : `art/jardin/parcelles.py` (Blender, outils d'educative-app), environ 6 min pour tout refaire. La place des trous est
