@@ -89,6 +89,7 @@ export function Hub() {
         school={{ sprite: 'reading', testId: 'hub-tile-map', label: 'Lecture', state: mapState, badge: mapState === 'unavailable' ? muted : undefined, onOpen: openMap }}
         map={{ world: worldIdAt(profile.seenWorld ?? 0), testId: 'hub-map-sign', onOpen: openMap }}
         {...garden}
+        onOpenGardens={() => goTo({ name: 'garden' })}
       />
       <button
         type="button"

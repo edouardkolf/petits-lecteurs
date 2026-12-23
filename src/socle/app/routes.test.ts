@@ -57,6 +57,8 @@ describe('parseHash / toHash', () => {
   it.each<Route>([
     { name: 'profiles' },
     { name: 'hub' },
+    { name: 'garden' },
+    { name: 'garden', world: 2 },
     { name: 'map' },
     { name: 'coloring' },
     { name: 'drawing' },

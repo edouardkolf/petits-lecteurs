@@ -47,7 +47,7 @@ test('app et hub : la carte d’aventure et les mini-jeux de maternelle, rien d�
   for (const id of ['reading', 'dictation', 'tictactoe', 'hangman', 'guess-number', 'code-breaker']) {
     await expect(page.getByTestId(`hub-tile-${id}`)).toHaveCount(0);
   }
-  await expect(page.locator('.garden-place')).toHaveCount(2 + MINI_GAMES.length); // la cabane et le panneau de la carte
+  await expect(page.locator('.garden-place')).toHaveCount(3 + MINI_GAMES.length); // la cabane, le panneau de la carte et l'arche des jardins
 
   // Un mini-jeu s'ouvre et la maison ramène au hub.
   await page.getByTestId('hub-tile-memory').click();

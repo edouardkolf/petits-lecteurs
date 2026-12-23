@@ -3,19 +3,14 @@
 import type { ComponentChildren } from 'preact';
 import type { GameId } from '../../games';
 import { useBox } from '../../games/coloring/useBox';
-import { HOLES, PLACES, SCENE_H, SCENE_W, assignPlaces, fitScene, type PlaceId, type Plant } from './garden-layout';
+import { HOLES, PLACES, SCENE_H, SCENE_W, assignPlaces, bedStart, fitScene, plantSprite, type PlaceId, type Plant } from './garden-layout';
 import scene from './jardin/jardin.json';
+import { SPRITES, SRC } from './sprites';
 import './garden.css';
 
-interface Sprite { w: number; h: number; ax: number; ay: number; corps: number[]; toile?: number[] }
 type Box = [number, number, number, number];
 
-const SRC: Record<string, string> = {};
-for (const [path, url] of Object.entries(import.meta.glob<string>('./jardin/*.webp', { eager: true, import: 'default' }))) {
-  SRC[path.slice('./jardin/'.length, -'.webp'.length)] = url;
-}
-const SPRITES = scene.objets as Record<string, Sprite>;
-const SPOTS = scene.lieux as unknown as Record<PlaceId | 'cabane' | 'carte', [number, number]>;
+const SPOTS = scene.lieux as unknown as Record<PlaceId | 'cabane' | 'carte' | 'arche', [number, number]>;
 /** Ce qui garnit la place d'un jeu masqué par le parent : jamais de trou dans le jardin. */
 const FILLERS: Partial<Record<PlaceId, string>> = { est: 'vide-0', ouest: 'vide-1', sudouest: 'vide-2', sudest: 'vide-0' };
 /** Zone de touche d'un objet : au moins cette taille, soit plus de 72 px sur le plus petit téléphone. */
@@ -66,22 +61,28 @@ export interface GardenProps {
   map: { world: string; onOpen: () => void; testId?: string };
   /** Ce qui s'ouvre à la cabane quand ce n'est pas un jeu du hub (Petits Lecteurs : l'aventure de lecture). */
   school?: { sprite: string; testId: string; label: string; state: string; badge?: ComponentChildren; onOpen: () => void };
+  /** Toutes les plantes, une par niveau ; le potager du hub montre les dernières (`bedStart`). */
   plants: readonly Plant[];
-  /** Trous où la plante a grandi depuis la dernière visite. */
+  /** Plantes (rang dans `plants`) qui ont grandi depuis la dernière visite. */
   fresh: ReadonlySet<number>;
+  /** L'arche au bout du chemin, et le potager lui-même, mènent à la vue des quatre jardins. */
+  onOpenGardens: () => void;
   /** Le dernier coloriage terminé, à la taille de la toile du chevalet. */
   painting?: (sizePx: number) => ComponentChildren;
   /** La feuille de dessin libre, à la taille de la feuille pendue au fil. */
   sketch?: (widthPx: number, heightPx: number) => ComponentChildren;
 }
 
-export function Garden({ games, map, school: adventure, plants, fresh, painting, sketch }: GardenProps) {
+export function Garden({ games, map, school: adventure, plants, fresh, onOpenGardens, painting, sketch }: GardenProps) {
   const { ref, box } = useBox();
   const places = assignPlaces(games.map((g) => g.id)) ?? {};
   const fit = box ? fitScene(box.width, box.height) : null;
   const byId = new Map(games.map((g) => [g.id, g]));
   const school = adventure ?? (places.enseigne ? byId.get(places.enseigne) : undefined);
   const mapBox = touchBox('carte', SPOTS.carte);
+  const gate = touchBox('arche', SPOTS.arche);
+  const first = bedStart(plants);
+  const bed = plants.slice(first, first + HOLES.length);
   let turn = 1;
 
   return (
@@ -128,13 +129,18 @@ export function Garden({ games, map, school: adventure, plants, fresh, painting,
             );
           })}
 
-          <button type="button" class="garden-bed" data-testid="garden-bed" aria-label="Potager" disabled={!school} onClick={school?.onOpen}
-            data-blooms={plants.filter((p) => p === 'bloom').length} data-buds={plants.filter((p) => p === 'bud').length}
+          <button type="button" class="garden-place" data-testid="garden-gate" aria-label="Mes jardins" onClick={onOpenGardens}
+            style={{ left: gate[0], top: gate[1], width: gate[2], height: gate[3], zIndex: Math.round(SPOTS.arche[1]), '--turn': 8 }}>
+            <Picture name="arche" at={SPOTS.arche} from={gate} />
+          </button>
+
+          <button type="button" class="garden-bed" data-testid="garden-bed" aria-label="Potager" onClick={onOpenGardens}
+            data-blooms={plants.filter((p) => p === 'bloom').length} data-buds={plants.filter((p) => p === 'bud').length} data-first={first}
             style={{ left: scene.potager.x0 - 8, top: scene.potager.y0 - 8, width: scene.potager.x1 - scene.potager.x0 + 16, height: scene.potager.y1 - scene.potager.y0 + 18 }}>
-            {plants.map((plant, i) => {
-              if (plant === 'empty') return null;
-              const name = plant === 'bloom' ? `fleur-${Math.floor(i / 5) % 8}` : plant === 'bud' ? `bouton-${Math.floor(i / 5) % 8}` : 'pousse';
-              return <Picture key={`${i}-${plant}`} name={name} at={HOLES[i]!} from={[scene.potager.x0 - 8, scene.potager.y0 - 8]} class={fresh.has(i) ? 'garden-img--fresh' : ''} />;
+            {bed.map((plant, hole) => {
+              const name = plantSprite(plant, first + hole);
+              if (!name) return null;
+              return <Picture key={`${first + hole}-${plant}`} name={name} at={HOLES[hole]!} from={[scene.potager.x0 - 8, scene.potager.y0 - 8]} class={fresh.has(first + hole) ? 'garden-img--fresh' : ''} />;
             })}
           </button>
         </div>

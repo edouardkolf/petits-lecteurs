@@ -4,6 +4,8 @@ export type Route =
   | { name: 'profiles' }
   | { name: 'hub' }
   | { name: 'map' }
+  /** La vue des quatre jardins, ou l'un d'eux de près (`world` : 0 à 3, `#/garden/2`) ; docs/specs/JARDIN.md. */
+  | { name: 'garden'; world?: number }
   | { name: 'coloring' }
   | { name: 'drawing' }
   /** Séance d'un niveau de lecture, lancée depuis la carte d'aventure (`#/reading` sans niveau mène à la carte). */
@@ -26,7 +28,7 @@ export function isGameRoute(name: string): name is GameRouteName {
 
 /** Écrans de l'enfant : un profil actif est exigé et le temps de jeu y est compté. */
 export function isChildRoute(name: Route['name']): boolean {
-  return name === 'hub' || name === 'map' || isGameRoute(name);
+  return name === 'hub' || name === 'map' || name === 'garden' || isGameRoute(name);
 }
 
 /** Écrans où le verrou (minuteur, quota) laisse finir l'unité en cours : une fin douce (ARCHITECTURE §8). */
@@ -42,6 +44,8 @@ export function parseHash(hash: string): Route {
       return { name: 'hub' };
     case 'map':
       return { name: 'map' };
+    case 'garden':
+      return /^[0-3]$/.test(rest[0] ?? '') ? { name: 'garden', world: Number(rest[0]) } : { name: 'garden' };
     case 'coloring':
       return { name: 'coloring' };
     case 'drawing':
@@ -73,6 +77,8 @@ export function toHash(route: Route): string {
       return '#/hub';
     case 'map':
       return '#/map';
+    case 'garden':
+      return route.world === undefined ? '#/garden' : `#/garden/${route.world}`;
     case 'coloring':
       return '#/coloring';
     case 'drawing':
@@ -99,8 +105,8 @@ export function toHash(route: Route): string {
 // main, tests). « Maison » remonte jusqu'à l'ancre (hub ou profils) au lieu d'empiler une entrée :
 // ainsi le retour Android ne rouvre jamais la partie ou le jeu restés dessous.
 
-/** `map` : la carte d'aventure, d'où partent les niveaux de lecture (Petits Lecteurs). */
-export type HistoryAnchor = 'profiles' | 'hub' | 'map';
+/** `map` : la carte d'aventure, d'où partent les niveaux ; `garden` : la vue des jardins, d'où l'on entre dans chacun. */
+export type HistoryAnchor = 'profiles' | 'hub' | 'map' | 'garden';
 
 interface HistoryState {
   depth: number | null;
@@ -136,9 +142,12 @@ export function navigate(route: Route, opts: { replace?: boolean } = {}): void {
 /** Au montage de l'écran profils et du hub : retient où revenir. Les profils ouvrent une nouvelle séance d'enfant. */
 export function markHistoryAnchor(anchor: HistoryAnchor): void {
   const depth = currentDepth();
-  // Une ancre plus basse efface celles du dessus : profils < hub < carte.
+  // Une ancre plus basse efface celles du dessus : profils < hub < carte et jardins.
   if (anchor === 'profiles') delete anchors.hub;
-  if (anchor === 'profiles' || anchor === 'hub') delete anchors.map;
+  if (anchor === 'profiles' || anchor === 'hub') {
+    delete anchors.map;
+    delete anchors.garden;
+  }
   if (depth === null) delete anchors[anchor];
   else anchors[anchor] = depth;
 }

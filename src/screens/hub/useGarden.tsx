@@ -11,6 +11,7 @@ import { SketchPreview } from '../../games/drawing/SketchPreview';
 import { LEVELS, levelProgress } from '../../games/reading/levels';
 import type { ColoringRecord } from '../../socle/storage/colorings';
 import { listColorings, listReadings } from '../../socle/storage';
+import type { ReadingRecord } from '../../socle/storage/readings';
 import type { Profile } from '../../socle/storage/types';
 import { playStar } from '../../socle/ui/sound';
 import { grownSince, plantsFromLevels, type Plant } from './garden-layout';
@@ -23,6 +24,13 @@ export function Painting({ record, size }: { record: ColoringRecord; size: numbe
       painted={new Set(record.zones.map((z) => z.id))} hints={{}} transient={null} celebrating={false} reducedMotion
       sizePx={size} interactive={false} onZoneTap={() => {}} showCodes={false} />
   );
+}
+
+/** Une plante par niveau de lecture, dans l'ordre du parcours. */
+export function readingPlants(records: readonly ReadingRecord[], profile: Profile): Plant[] {
+  const { passed, current } = levelProgress(records, profile.gameSettings?.reading);
+  const tried = records.some((r) => r.status === 'completed' && r.levelId === current?.id);
+  return plantsFromLevels(LEVELS.map((l) => passed.has(l.id)), tried);
 }
 
 /** Ce que l'enfant avait vu pousser sur ce téléphone : simple confort d'affichage, sans conséquence si on ne peut pas le lire. */
@@ -56,9 +64,7 @@ export function useGarden(profile: Profile | null, games: readonly GameId[]): Ga
     let chime: ReturnType<typeof setTimeout> | undefined;
     (async () => {
       const records = await listReadings(profile.id);
-      const { passed, current } = levelProgress(records, profile.gameSettings?.reading);
-      const tried = records.some((r) => r.status === 'completed' && r.levelId === current?.id);
-      const plants = plantsFromLevels(LEVELS.map((l) => passed.has(l.id)), tried);
+      const plants = readingPlants(records, profile);
       const last = games.includes('coloring')
         ? (await listColorings(profile.id)).filter((r) => r.status === 'completed' && findDrawing(r.drawingId)).at(-1)
         : undefined;
